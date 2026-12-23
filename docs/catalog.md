@@ -1,0 +1,17 @@
+# F2 Labs catalog and asset guide
+
+`src/lib/catalog.ts` owns fixture products, identifiers, categories, sorting, search, variants, stock, and pricing rules. Add a product there once: home, collection, detail, search, and cart all use that contract. Prices and surcharges are integer paise. Variant IDs must be stable and globally unique. Optional personalization is trimmed, limited by Unicode code points, and charged per unit only when nonempty. All prices are refreshed from the catalog rather than trusting stored cart totals.
+
+Default sort is newest; alternatives are `price-asc`, `price-desc`, and `name-asc`. Ties resolve by slug. Query search matches names and summaries case-insensitively. `/search?q=stand` is shareable; the header previews at most six results after a 200ms debounce and cancels stale requests.
+
+Each product has a primary concept image and an explicitly labeled studio-setting alternate. Variant-specific images are optional. The preview does not recolor renders or imply that each color has been photographed. Set a variant's `image` to its actual authorized image when available. Keep alt text accurate.
+
+When no valid variant is requested, cards and detail pages start with the first available variant, falling back to the first option only when every option is sold out. An explicitly requested sold-out variant remains selected and cannot be added. Selected variant IDs are preserved in product links and reloads. The gallery includes distinct variant photos even when they are not duplicated in the general product images. When connected data has no separate image for a color, the detail page labels its use of the main product image.
+
+The product page shows a live item total for the selected quantity, color adjustment and optional per-unit personalization. Adding to cart does not reserve stock. Related products use the same active catalog and prioritize the current category; these are general recommendations, not a personalized profile. Breadcrumbs and question links provide routes back to browsing and support. Connected pages omit the previously hardcoded care guidance while approved care information is unavailable.
+
+Cart item thumbnails use the selected variant's image when provided. Invalid saved lines are removed with an explanation that remains visible even if the cart becomes empty. The current connected cart clearly disables checkout and offers a product-question action while verified ordering is unfinished. Fixture mode retains its labeled demonstration checkout. Keys or environment flags alone do not implement the missing order/reservation/payment workflows; connect and verify those before making connected checkout available.
+
+`public/asset-manifest.json` tracks every visual slot, dimensions, provenance and review status. Generated concept imagery is original preview material, not a claim of an actual photographed product or studio. Replace it with approved F2 Labs media before final catalog acceptance. Do not ship screenshot crops, reference-site logos or CDN hotlinks. Update manifest dimensions and product image paths when replacing files. The wordmark and studio/footer printer image use the user-supplied approved PNGs.
+
+The screenshot-to-section map and layout targets are in the change's `design.md`. Screenshots are review references only. Final photography, compatibility, dimensions, business details, policies and fee settings are still needed for connected commerce.
