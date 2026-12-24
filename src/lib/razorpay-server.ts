@@ -1,0 +1,24 @@
+import "server-only";
+import { readEnvironment } from "./environment";
+import { validProviderId, type ProviderOrder, type ProviderPayment } from "./razorpay-rules";
+
+async function request<T>(path: string, data?: object, extraHeaders: Record<string, string> = {}): Promise<T> {
+  const env = readEnvironment();
+  const id = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim();
+  const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
+  if (env.mode !== "connected" || env.payment !== "test" || !id?.startsWith("rzp_test_") || !secret) throw new Error("Test payment service is unavailable.");
+  const response = await fetch(`https://api.razorpay.com/v1/${path}`, { method: data ? "POST" : "GET", headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`, "Content-Type": "application/json", Accept: "application/json", ...extraHeaders }, ...(data ? { body: JSON.stringify(data) } : {}), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
+  if (!response.ok) { await response.body?.cancel(); throw new Error(`Payment provider request failed (${response.status}).`); }
+  return response.json() as Promise<T>;
+}
+export const razorpay = {
+  createOrder(amount: number, receipt: string, orderId: string) { return request<ProviderOrder>("orders", { amount, currency: "INR", receipt, partial_payment: false, notes: { f2_order_id: orderId, integration: "f2-test-checkout" } }); },
+  order(id: string) { if (!validProviderId(id, "order")) throw new Error("Invalid provider order."); return request<ProviderOrder>(`orders/${id}`); },
+  payment(id: string) { if (!validProviderId(id, "pay")) throw new Error("Invalid provider payment."); return request<ProviderPayment>(`payments/${id}`); },
+  async findOrder(receipt: string) { const result = await request<{ items: ProviderOrder[] }>(`orders?receipt=${encodeURIComponent(receipt)}&count=100`); const matches = result.items.filter(order => order.receipt === receipt); if (matches.length > 1) throw new Error("Provider receipt needs manual review."); return matches[0] ?? null; },
+  async payments(id: string) { if (!validProviderId(id, "order")) throw new Error("Invalid provider order."); return (await request<{ items: ProviderPayment[] }>(`orders/${id}/payments`)).items; },
+  createRefund(paymentId: string, amount: number, receipt: string, intentId: string) { if (!validProviderId(paymentId, "pay") || !/^[0-9a-f-]{36}$/.test(intentId)) throw new Error("Invalid refund intent."); return request<ProviderRefund>(`payments/${paymentId}/refund`, { amount, speed: "normal", receipt, notes: { f2_refund_intent: intentId } }, { "X-Refund-Idempotency": intentId }); },
+  refund(id: string) { if (!/^rfnd_[A-Za-z0-9]{1,80}$/.test(id)) throw new Error("Invalid refund reference."); return request<ProviderRefund>(`refunds/${id}`); },
+  async refunds(paymentId: string) { if (!validProviderId(paymentId, "pay")) throw new Error("Invalid provider payment."); return (await request<{ items: ProviderRefund[] }>(`payments/${paymentId}/refunds?count=100`)).items; },
+};
+export type ProviderRefund = { id: string; payment_id: string; amount: number; currency: string; receipt: string; status: string };
