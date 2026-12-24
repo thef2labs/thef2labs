@@ -1,0 +1,10 @@
+src/lib/config.ts
+src/components/icon.tsx
+src/components/business-contact.tsx
+src/components/business-contact.module.css
+src/components/site-footer.tsx
+src/app/(store)/contact/page.tsx
+docs/owner-contact.md
+docs/owner-contact-update-files.txt
+docs/real-domain-cutover.md
+docs/verification.md

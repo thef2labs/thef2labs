@@ -1,0 +1,11 @@
+.contact{padding:18px 20px;margin:24px 0;border:1px solid var(--line);border-radius:12px;background:var(--off);font-style:normal;min-width:0}
+.owner{margin:0 0 6px;font-size:14px;font-weight:650;line-height:1.5;letter-spacing:0}
+.links{display:flex;flex-wrap:wrap;column-gap:24px;row-gap:2px}
+.links a{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:14px;line-height:1.5;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;overflow-wrap:anywhere}
+.links a:hover{text-decoration-color:currentColor}
+.links svg{flex:none}
+.compact{padding:0;margin:16px 0 0;border:0;border-radius:0;background:transparent}
+.compact .owner{font-size:13px;font-weight:500;color:#e2ece8}
+.compact .links{display:grid;gap:0}
+.compact .links a{font-size:13px;color:#c9d7d2}
+@media(max-width:600px){.contact{padding:16px}.links{column-gap:18px}.compact{padding:0}}
