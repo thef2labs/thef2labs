@@ -1,0 +1,37 @@
+F2 Labs incremental payment recovery update - 24 December 2026
+
+Apply these files on top of the previous loading/checkout-feedback updates.
+Extract f2labs-payment-recovery-update.zip and upload its CONTENTS at the
+repository root with the original folder structure, then redeploy.
+No environment or database changes are needed. No credentials are included.
+The included root vercel.json retains the Dublin region setting. Preserve
+any additional custom Vercel settings if you have added them separately.
+After deployment, sign in as an active Owner with MFA and open:
+https://thef2labs-staging.vercel.app/api/admin/payments/health
+This checks provider authentication using GET only and creates no payment.
+Share its JSON result to diagnose the Live Mode connection.
+See docs/payment-recovery.md for checks, measurements and remaining limits.
+
+docs/payment-recovery-update-files.txt
+docs/payment-recovery.md
+docs/verification.md
+package.json
+scripts/verify-payment-recovery.mjs
+src/app/api/admin/payments/health/route.test.ts
+src/app/api/admin/payments/health/route.ts
+src/app/api/checkout/orders/[id]/route.test.ts
+src/app/api/checkout/orders/[id]/route.ts
+src/app/api/checkout/quote/route.ts
+src/components/checkout-form.test.ts
+src/components/checkout-form.tsx
+src/components/checkout.css
+src/components/order-actions.tsx
+src/components/site-footer.tsx
+src/lib/checkout-service.test.ts
+src/lib/checkout-service.ts
+src/lib/payment-diagnostics.ts
+src/lib/razorpay-server.test.ts
+src/lib/razorpay-server.ts
+src/lib/status-poller.test.ts
+src/lib/status-poller.ts
+vercel.json

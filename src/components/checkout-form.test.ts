@@ -29,6 +29,14 @@ it("keeps a pending provider order resumable", () => {
   expect(html).toContain("in Test Mode");
   expect(html).toContain("Cancel this checkout and start again");
 });
+it("offers read-only recovery instead of a permanently disabled payment button for uncertain setup", () => {
+  const html = renderToStaticMarkup(createElement(CheckoutForm, { email: "test@f2labs.invalid", paymentMode: "test", profile: null, addresses: [], resume: { order: { ...order, providerState: "uncertain", providerOrderId: null }, quote } }));
+  expect(html).toContain("Payment setup is not confirmed yet");
+  expect(html).toContain("Check checkout status");
+  expect(html).toContain("View saved checkout");
+  expect(html).not.toMatch(/>Pay .* in Test Mode/);
+  expect(html).not.toContain("Confirming checkout");
+});
 
 it("labels real checkout without a Test Mode disclaimer", () => {
   const html = renderToStaticMarkup(createElement(CheckoutForm, { email: "buyer@f2labs.invalid", paymentMode: "live", profile: null, addresses: [], resume: { order: { ...order, paymentMode: "live", keyId: "rzp_live_synthetic" }, quote: { ...quote, rules: { ...checkoutConfig, kind: "approved" } } } }));

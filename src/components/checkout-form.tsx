@@ -11,11 +11,12 @@ import { Icon } from "./icon";
 import "./checkout.css";
 import { ShippingNote } from "./shipping-note";
 import { shippingForSubtotal, type ShippingPolicy } from "@/lib/shipping";
+import { createStatusPoller } from "@/lib/status-poller";
 
 type Address = { id: string; label: string; recipient_name: string; phone: string; address_line_1: string; address_line_2: string | null; city: string; region: string; postal_code: string; country_code: string };
 type Props = { email: string; paymentMode: string; profile: { full_name: string; phone: string | null } | null; addresses: Address[]; resume?: { order: CheckoutStatus; quote: CheckoutQuote }; shippingPolicy?: ShippingPolicy | null };
-async function api(path: string, body?: object, method = "POST") {
-  const response = await fetch(path, { method, cache: "no-store", headers: { "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+async function api(path: string, body?: object, method = "POST", signal?: AbortSignal) {
+  const response = await fetch(path, { method, cache: "no-store", signal, headers: { "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const result = await response.json();
   if (response.status === 401) { window.location.assign(new URL("/account/login?returnTo=%2Fcheckout", window.location.origin).href); throw new Error("Sign in again to continue."); }
   if (!response.ok) throw Object.assign(new Error(result.error || "The request could not be completed. Please retry."), { status: response.status });
@@ -31,6 +32,9 @@ export function CheckoutForm({ email, paymentMode, profile, addresses, resume, s
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
   const completed = useRef<string | null>(null);
   const reviewing = useRef(false);
+  const poller = useRef<ReturnType<typeof createStatusPoller> | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [checkingStatus, setCheckingStatus] = useState(false);
   const cart = lines.map(({ slug, variantId, text, quantity }) => ({ slug, variantId, text, quantity }));
   const cartKey = JSON.stringify(cart);
   const changed = !resume && !!quote && cartKey !== quotedCart;
@@ -43,14 +47,22 @@ export function CheckoutForm({ email, paymentMode, profile, addresses, resume, s
   const orderId = order?.id, orderState = order?.paymentState;
   useEffect(() => {
     if (!orderId || !quote || !orderState || !["pending", "authorized"].includes(orderState)) return;
-    let cancelled = false; let polls = 0;
-    const timer = setInterval(async () => {
-      if (polls++ >= 30) { clearInterval(timer); return; }
-      try { const result = await api(`/api/checkout/orders/${orderId}`, undefined, "GET"); if (!cancelled) { setOrder(result.order); complete(result.order, quote.items); } }
-      catch { /* An outage keeps the order pending; durable reconciliation continues. */ }
-    }, 4000);
-    return () => { cancelled = true; clearInterval(timer); };
+    const current = createStatusPoller<{ order: CheckoutStatus }>({
+      intervalMs: 4000,
+      maxAttempts: 30,
+      read: (signal, manual) => api(`/api/checkout/orders/${orderId}${manual ? "" : "?snapshot=1"}`, undefined, "GET", signal),
+      receive: result => { setStatusMessage(""); setOrder(result.order); complete(result.order, quote.items); return ["pending", "authorized"].includes(result.order.paymentState); },
+      failure: () => setStatusMessage("Connection interrupted. Your checkout is saved. Check its status before trying another payment."),
+      exhausted: () => setStatusMessage("Automatic status checks have paused. Use Check checkout status or contact F2 Labs with your checkout reference."),
+    });
+    poller.current = current;
+    return () => { current.stop(); if (poller.current === current) poller.current = null; };
   }, [orderId, orderState, quote, complete]);
+  async function checkStatus() {
+    if (checkingStatus || !poller.current) return;
+    setCheckingStatus(true);
+    try { await poller.current.check(); } finally { setCheckingStatus(false); }
+  }
   async function review() {
     if (reviewing.current || busy) return;
     reviewing.current = true;
@@ -113,6 +125,7 @@ export function CheckoutForm({ email, paymentMode, profile, addresses, resume, s
       </form>}
       {order && <p className="checkout-order-reference">Checkout {order.reference} · <Link href={`/account/orders/${order.id}`}>View order status</Link></p>}
       {message && <p role="status" className="checkout-message">{message}</p>}
+      {statusMessage && <p role="status" className="checkout-message">{statusMessage}</p>}
       {order && <button type="button" className="text-link" disabled={busy || order.paymentState === "payment_received_review"} onClick={() => void restart()}>{order.paymentState === "paid" ? "Start another order" : "Cancel this checkout and start again"}</button>}
     </section>
     <aside className="checkout-review"><p className="kicker">Your selection</p><h2>Good things, gathered.</h2>{quote ? <><div className="checkout-item-list">{quote.items.map(item => <article key={`${item.variantId}:${item.personalization}`}><Image src={item.image} alt={item.name} width={64} height={74}/><div><strong>{item.name}</strong><small>{item.variantName}{item.personalization ? ` · “${item.personalization}”` : ""}</small><small>{item.quantity} × {formatInr(item.unitPaise)}</small></div><span>{formatInr(item.totalPaise)}</span></article>)}</div>
@@ -120,7 +133,7 @@ export function CheckoutForm({ email, paymentMode, profile, addresses, resume, s
       <ShippingNote policy={quote.rules}/>
       {quote.rules.kind === "development-test" && <p className="checkout-test-note">Development test settings: delivery and tax values are placeholders for this test checkout.</p>}
       {changed && <p role="status" className="error">Your cart changed. Review the updated total before paying.</p>}
-      {terminal ? <div className="checkout-terminal"><p>{order.paymentState === "paid" ? "This checkout has already been paid. You do not need to pay again." : order.paymentState === "payment_received_review" ? "Payment received. We need to review availability before confirming fulfillment. Please do not pay again." : "This reservation expired. Review current stock before trying again."}</p><Link className="button full" href={`/account/orders/${order.id}`}>View your order</Link></div> : order?.paymentState === "authorized" ? <div className="checkout-terminal"><p>Your payment is authorized. We’re waiting for Razorpay to confirm capture. Please do not pay again.</p><Link className="button full" href={`/account/orders/${order.id}`}>Check payment status</Link></div> : <button type="button" className="button full" disabled={!hydrated || !ready || busy || changed || (!!order && !order.providerOrderId)} onClick={() => void pay()}>{busy ? "Please wait…" : order && !order.providerOrderId ? "Confirming checkout…" : `Pay ${formatInr(quote.totalPaise)}${paymentMode === "test" ? " in Test Mode" : ""}`}<Icon name="lock" size={17}/></button>}
+      {terminal ? <div className="checkout-terminal"><p>{order.paymentState === "paid" ? "This checkout has already been paid. You do not need to pay again." : order.paymentState === "payment_received_review" ? "Payment received. We need to review availability before confirming fulfillment. Please do not pay again." : "This reservation expired. Review current stock before trying again."}</p><Link className="button full" href={`/account/orders/${order.id}`}>View your order</Link></div> : order?.paymentState === "authorized" ? <div className="checkout-terminal"><p>Your payment is authorized. We’re waiting for Razorpay to confirm capture. Please do not pay again.</p><Link className="button full" href={`/account/orders/${order.id}`}>Check payment status</Link></div> : order && !order.providerOrderId ? <div className="checkout-terminal checkout-setup-pending"><p>Payment setup is not confirmed yet. This checkout is saved. Check its status before starting another.</p><button type="button" className="button full" disabled={!hydrated || busy || checkingStatus} onClick={() => void checkStatus()}>{checkingStatus ? "Checking status..." : "Check checkout status"}</button><Link className="text-link" href={`/account/orders/${order.id}`}>View saved checkout</Link><Link className="text-link" href="/contact">Contact F2 Labs</Link></div> : <button type="button" className="button full" disabled={!hydrated || !ready || busy || changed} onClick={() => void pay()}>{busy ? "Please wait…" : order && !order.providerOrderId ? "Confirming checkout…" : `Pay ${formatInr(quote.totalPaise)}${paymentMode === "test" ? " in Test Mode" : ""}`}<Icon name="lock" size={17}/></button>}
       <p className="concept-note">Payment details are entered in Razorpay’s secure window. An order is paid only after server verification.</p>
     </> : ready ? <><div className="checkout-item-list" aria-label="Selected items">{lines.map(line => <article key={line.key}><Image src={line.product.variants.find(v => v.id === line.variantId)?.image ?? line.product.images[0]} alt={line.product.name} width={64} height={74}/><div><strong>{line.product.name}</strong><small>{line.variantName}{line.text ? ` · “${line.text}”` : ""}</small><small>{line.quantity} × {formatInr(line.price)}</small></div><span>{formatInr(line.total)}</span></article>)}</div><dl className="checkout-totals"><div><dt>Item subtotal</dt><dd>{formatInr(subtotal)}</dd></div>{shippingPolicy && <div><dt>Shipping estimate</dt><dd>{shippingForSubtotal(subtotal, shippingPolicy) === 0 ? "Free" : formatInr(shippingForSubtotal(subtotal, shippingPolicy))}</dd></div>}</dl><p className="muted" role={busy ? "status" : undefined}>{busy ? "Checking current prices, stock and delivery…" : "Review your address to confirm the final total."}</p><ShippingNote policy={shippingPolicy}/></> : <p className="muted" role="status">Loading your selection...</p>}</aside></div>
   </main>;

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
 const fake = vi.hoisted(() => ({ rpc: vi.fn(), environment: { application: "local", mode: "connected", payment: "test", purchasesEnabled: true }, order: {} as Record<string, unknown>, createOrder: vi.fn(), remoteOrder: vi.fn(), remotePayment: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -10,6 +10,7 @@ import { orderStatus, processPaymentJobs, refreshOrder, startCheckout, verifyChe
 const body = { cart: [{ slug: "test", variantId: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", text: "", quantity: 1 }], delivery: { recipient_name: "Synthetic test", phone: "9000000000", address_line_1: "Test street", city: "Test", region: "Test", postal_code: "560001" } };
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
   vi.unstubAllEnvs();
   fake.environment = { application: "local", mode: "connected", payment: "test", purchasesEnabled: true };
   fake.order = { id: "local-order", payment_mode: "test", reference: "F2-TEST", user_id: "customer", receipt: "f2_test", total_paise: 10000, currency: "INR", payment_state: "pending", provider_state: "new", provider_order_id: null };
@@ -21,6 +22,7 @@ beforeEach(() => {
     return { data: null, error: null };
   });
 });
+afterEach(() => vi.restoreAllMocks());
 describe("provider request uncertainty", () => {
   it("creates once across a timeout and retry, preserving the pending checkout", async () => {
     fake.createOrder.mockRejectedValue(new Error("timeout after provider might have accepted"));

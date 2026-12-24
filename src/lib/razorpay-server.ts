@@ -1,17 +1,22 @@
 import "server-only";
 import { readEnvironment } from "./environment";
 import { validProviderId, type ProviderOrder, type ProviderPayment } from "./razorpay-rules";
+import { PaymentProviderError } from "./payment-diagnostics";
 
-async function request<T>(path: string, data?: object, extraHeaders: Record<string, string> = {}): Promise<T> {
+async function request<T>(path: string, data?: object, extraHeaders: Record<string, string> = {}, readBody = true): Promise<T> {
   const env = readEnvironment();
   const id = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim();
   const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
   if (env.mode !== "connected" || env.payment === "disabled" || !id?.startsWith(`rzp_${env.payment}_`) || !secret) throw new Error("Payment service is unavailable.");
-  const response = await fetch(`https://api.razorpay.com/v1/${path}`, { method: data ? "POST" : "GET", headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`, "Content-Type": "application/json", Accept: "application/json", ...extraHeaders }, ...(data ? { body: JSON.stringify(data) } : {}), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
-  if (!response.ok) { await response.body?.cancel(); throw new Error(`Payment provider request failed (${response.status}).`); }
+  let response: Response;
+  try { response = await fetch(`https://api.razorpay.com/v1/${path}`, { method: data ? "POST" : "GET", headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`, "Content-Type": "application/json", Accept: "application/json", ...extraHeaders }, ...(data ? { body: JSON.stringify(data) } : {}), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) }); }
+  catch { throw new PaymentProviderError(null, "connection"); }
+  if (!response.ok) { await response.body?.cancel(); throw new PaymentProviderError(response.status, [401, 403].includes(response.status) ? "authentication" : response.status === 429 ? "rate_limited" : response.status >= 500 ? "unavailable" : "rejected"); }
+  if (!readBody) { await response.body?.cancel(); return undefined as T; }
   return response.json() as Promise<T>;
 }
 export const razorpay = {
+  checkConnection() { return request<void>("orders?count=1", undefined, {}, false); },
   createOrder(amount: number, receipt: string, orderId: string) { return request<ProviderOrder>("orders", { amount, currency: "INR", receipt, partial_payment: false, notes: { f2_order_id: orderId, integration: "f2-checkout", payment_mode: readEnvironment().payment } }); },
   order(id: string) { if (!validProviderId(id, "order")) throw new Error("Invalid provider order."); return request<ProviderOrder>(`orders/${id}`); },
   payment(id: string) { if (!validProviderId(id, "pay")) throw new Error("Invalid provider payment."); return request<ProviderPayment>(`payments/${id}`); },

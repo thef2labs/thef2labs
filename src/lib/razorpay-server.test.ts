@@ -3,6 +3,7 @@ const state = vi.hoisted(() => ({ payment: "live", mode: "connected" }));
 vi.mock("server-only", () => ({}));
 vi.mock("./environment", () => ({ readEnvironment: () => ({ ...state, purchasesEnabled: false }) }));
 import { razorpay } from "./razorpay-server";
+import { paymentFailure } from "./payment-diagnostics";
 
 beforeEach(() => {
   state.payment = "live"; state.mode = "connected";
@@ -31,5 +32,16 @@ describe("Razorpay mode boundary", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     await expect(razorpay.createRefund("pay_Synthetic", 100, "receipt", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")).rejects.toThrow();
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it("checks credentials with GET only and discards provider records", async () => {
+    expect(await razorpay.checkConnection()).toBeUndefined();
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("https://api.razorpay.com/v1/orders?count=1", expect.objectContaining({ method: "GET" }));
+  });
+  it("retains an authentication status without leaking the provider response body", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response("sensitive-provider-response", { status: 401 }));
+    let failure: unknown;
+    try { await razorpay.checkConnection(); } catch (error) { failure = error; }
+    expect(paymentFailure(failure)).toEqual({ category: "authentication", providerStatus: 401 });
+    expect(String(failure)).not.toContain("sensitive-provider-response");
   });
 });

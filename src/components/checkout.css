@@ -30,5 +30,8 @@
 .checkout-address-snapshot { font-size:14px; padding:20px; background:#f5f6f1; border-radius:10px }
 .checkout-address-snapshot>p:last-child { font-size:14px; color:#64715d }
 .checkout-terminal { font-size:14px; line-height:1.7 }
+.checkout-setup-pending { display:grid; gap:14px; }
+.checkout-setup-pending p { margin:0; }
+.checkout-setup-pending .text-link { width:fit-content; }
 @media(max-width:850px) { .real-checkout-grid { grid-template-columns:1fr; gap:32px } .checkout-review { padding:24px } }
 @media(max-width:479px) { .checkout-page .page-heading { padding-block:32px } .checkout-delivery fieldset { grid-template-columns:1fr } .checkout-delivery fieldset>.field { grid-column:1/-1 } .checkout-review { padding:20px } .checkout-item-list article { grid-template-columns:52px minmax(0,1fr) } .checkout-item-list img { width:52px } .checkout-item-list article>span { grid-column:2 } }

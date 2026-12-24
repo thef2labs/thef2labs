@@ -37,6 +37,8 @@
     "db:verify-owner-prices": "node scripts/verify-owner-prices.mjs",
     "db:verify-shipping": "node scripts/verify-shipping.mjs",
     "test:shipping": "node scripts/verify-shipping-browser.mjs",
+    "test:checkout-loading": "node scripts/verify-checkout-loading.mjs",
+    "test:payment-recovery": "node scripts/verify-payment-recovery.mjs",
     "test:responsive-connected": "node scripts/verify-responsive.mjs",
     "test:admin-concurrency": "node scripts/verify-admin-concurrency.mjs",
     "test:admin-workflows": "node scripts/verify-admin-workflows.mjs",

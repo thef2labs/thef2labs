@@ -6,6 +6,7 @@ import { readEnvironment } from "./environment";
 import { CheckoutError, checkoutAvailable, getCheckoutRules, parseCheckoutInput, type CheckoutQuote, type CheckoutStatus } from "./checkout-rules";
 import { capturedPayment, matchingPaymentEvidence, validProviderId, verifyProviderSignature, type ProviderOrder, type ProviderPayment } from "./razorpay-rules";
 import { razorpay } from "./razorpay-server";
+import { paymentFailure } from "./payment-diagnostics";
 
 type Order = Database["public"]["Tables"]["orders"]["Row"];
 type Inbox = Database["public"]["Tables"]["payment_webhook_inbox"]["Row"];
@@ -57,10 +58,11 @@ export async function startCheckout(userId: string, attemptId: string, quoteToke
   const claim = await client.rpc("claim_checkout_provider_order", { order_ref: order.id }); databaseError(claim.error);
   if (claim.data) {
     try { order = await attachProvider(order, await razorpay.createOrder(order.total_paise, order.receipt, order.id)); }
-    catch {
+    catch (error) {
       // A timeout can occur after provider creation. Never automatically POST
       // again: the durable receipt is reconciled using the provider's read API.
       await client.rpc("mark_checkout_provider_uncertain", { order_ref: order.id });
+      console.error(JSON.stringify({ event: "checkout.provider_setup_uncertain", orderId: order.id, paymentMode: order.payment_mode, ...paymentFailure(error) }));
       order = await ownedOrder(userId, order.id);
     }
   } else order = await ownedOrder(userId, order.id);
@@ -99,7 +101,7 @@ export async function refreshOrder(userId: string, id: string) {
   if (readEnvironment().payment !== order.payment_mode) return orderStatus(order);
   const client = createSupabaseAdminClient();
   const claim = await client.rpc("claim_checkout_status", { order_ref: id }); databaseError(claim.error);
-  if (claim.data) { try { await reconcileOrder(order); } catch { /* Durable jobs/webhooks keep retrying; do not turn uncertainty into success. */ } }
+  if (claim.data) { try { await reconcileOrder(order); } catch (error) { console.error(JSON.stringify({ event: "checkout.provider_reconciliation_failed", orderId: order.id, paymentMode: order.payment_mode, ...paymentFailure(error) })); } }
   order = await ownedOrder(userId, id);
   return orderStatus(order);
 }
