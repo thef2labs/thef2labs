@@ -2,7 +2,7 @@
 
 The application supports Razorpay Test and Live Mode. Once enabled, live checkout is available to every verified signed-in customer. There is no extra test-buyer allowlist or test-only amount cap. Existing stock/cart/provider limits still apply, including the current INR 1–1,000,000 order range.
 
-No live credentials have been installed, purchases remain disabled in the prepared hosting configuration, and no real payment or refund has been made. Local code/schema checks do not replace a hosted provider transaction.
+Status update, 24 December 2026: the Owner configured the deployed Live credentials and reported a successful payment. A read-only database check confirmed one INR 198 order recorded as paid. Live webhook delivery and hosted recovery are still unverified (the Live inbox had no events at that check). Local development credentials remain Test Mode. Earlier setup steps below describe the original preparation; do not reset a working deployment or disable payment recovery for outstanding orders. See [real-domain-cutover.md](real-domain-cutover.md) before moving customer traffic.
 
 ## Existing Supabase project
 
@@ -23,6 +23,8 @@ Real credentials belong in this Vercel project's **Production** environment sett
 Use an activated Razorpay account. Switch its Dashboard to **Live Mode**, then open **Account & Settings → Website and app settings → API Keys**. Enter the live Key ID (`rzp_live_...`) as `NEXT_PUBLIC_RAZORPAY_KEY_ID`, and its Key Secret as `RAZORPAY_KEY_SECRET`, in Vercel. Preserve the old website's working credentials and webhook during the transition.
 
 Configure automatic capture in Live Mode. Authorization alone is not a paid order: the application requires matching provider-fetched payment/order evidence with capture confirmed. Checkout and server credentials must belong to the same mode.
+
+The Owner's account has Razorpay's multiple-secrets feature enabled. Keep the shared active Live public key and use a separate active secret for this website (for example `NEW_WEBSITE`); the old site's Primary secret can remain unchanged. Any active secret works with an active public key in the same mode. Do not rotate the old site's secret unnecessarily. See [Manage API Key Secrets](https://razorpay.com/docs/payments/dashboard/account-settings/api-key-secrets). Website approval is a separate requirement: the earlier blocked UPI attempt reported that the staging domain did not match the registered websites.
 
 Create an additional **Live Mode** webhook for:
 

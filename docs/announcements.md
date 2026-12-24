@@ -1,0 +1,17 @@
+# Offers and announcements
+
+After uploading this update and redeploying, open **Admin → Offers & announcements** (`/admin/announcements`). Active Owners and Managers with MFA can use it. Support and customer accounts cannot read drafts or change campaigns.
+
+The single form manages one announcement at a time. Enter a message, optional link text and storefront destination (for example `/collections` or `/products/helmet-holder`), select the announcement bar or popup, and optionally set start/end dates in **India time (IST)**. Enable it and save. Blank dates mean it appears whenever enabled. Start is inclusive; end is exclusive. **Turn off** uses the last saved campaign even when unsaved form fields are incomplete.
+
+The recommended bar is a small green strip with an orange accent, optional thumbnail, link and dismiss button. The popup uses the existing accessible dialog with Escape, focus containment and focus restoration. It appears after five seconds, once per browser for each saved campaign, and avoids interrupting a form or an existing store overlay. Neither placement appears on account, cart or checkout pages. Dismissing a bar is remembered for that browser session. A changed/saved campaign has a new revision. Storage-disabled browsers retain choices for the current mounted visit.
+
+Upload an optional JPEG/PNG/WebP (maximum 10 MB / 24 megapixels), enter its image description, then save. Images are decoded, orientation-normalized and re-encoded to WebP with metadata stripped. They live in the private Supabase `announcement-media` bucket. Staff previews require MFA. Public images are served only while referenced by the currently visible campaign; draft/future/ended/disabled images are not public. Previously delivered browser pixels cannot be recalled.
+
+Drafts and future/disabled announcements stay private; the public database projection includes only the active campaign. Browsing uses a short public cache, refreshed once a minute on visible pages. Saving immediately expires the server cache. Schedule transitions and changes may take about a minute to appear on an already-open page; expiration is also checked in the browser. Optional campaign failures do not block the storefront. No background queries run while a tab is hidden, or while browsing account/cart/checkout pages.
+
+This feature displays messages only. It does not issue coupons, email campaigns or push notifications, or alter prices, shipping, tax, stock or order totals. Only announce discounts that checkout can actually honor. There is no seeded promotion and the new setting starts disabled.
+
+Database migration `20261224030000_storefront_announcements.sql` was applied to the Owner-authorized shared Supabase project on 24 December 2026. Do not re-run raw SQL manually there. Other installations should use the migration runner. Supabase enforces staff/MFA checks, replay protection, optimistic concurrency and an audit event independently of the HTTP guard. No customer/payment/order record is changed by this feature.
+
+Verification commands: `node scripts/verify-announcements.mjs` runs permission/schedule checks inside a rolled-back transaction. `node scripts/verify-announcements-browser.mjs` requires an isolated local connected Test Mode server at port 3102, disposable development users, and no existing live campaign. It intercepts campaign saves and tests a private image; it does not publish a campaign or call checkout/payment endpoints. Do not run development verification tools against a separate customer production deployment.
