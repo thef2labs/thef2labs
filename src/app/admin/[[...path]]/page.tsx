@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -14,10 +13,10 @@ async function Preview({ params, searchParams }: { params: Promise<{ path?: stri
   await connection();
   const environment = readEnvironment();
   const { path = [] } = await params;
-  const allowed = ["products", "collections", "inventory", "orders", "inquiries", "audit", "settings", "staff"];
+  const allowed = ["products", "collections", "inventory", "orders", "inquiries", "audit", "settings", "staff", "announcements"];
   if (path.length > 2 || (path[0] && !allowed.includes(path[0])) || (path.length === 2 && !["products", "orders"].includes(path[0]))) notFound();
   if (environment.mode === "connected") return <ConnectedAdmin path={path} environment={environment.application} search={await searchParams}/>;
-  if (path[0] === "collections") notFound();
+  if (path[0] === "collections" || path[0] === "announcements") notFound();
   if (!isAdminPreview(environment)) notFound();
   return <AdminWorkspace path={path} environment={readEnvironment().application}/>;
 }
