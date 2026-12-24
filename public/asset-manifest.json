@@ -1,0 +1,164 @@
+{
+  "assets": [
+    {
+      "path": "/images/studio.webp",
+      "width": 1536,
+      "height": 1024,
+      "slots": [
+        "hero-poster",
+        "collection-banner",
+        "lifestyle-promotion",
+        "bulk-setup",
+        "studio-life"
+      ],
+      "alt": "F2 Labs studio original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/console.webp",
+      "width": 1254,
+      "height": 1254,
+      "slots": [
+        "product-arc",
+        "social-arc",
+        "bulk-event"
+      ],
+      "alt": "F2 Labs console original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/controller.webp",
+      "width": 1254,
+      "height": 1254,
+      "slots": [
+        "product-column",
+        "social-column",
+        "finishing-detail"
+      ],
+      "alt": "F2 Labs controller original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/headphone.webp",
+      "width": 1254,
+      "height": 1254,
+      "slots": [
+        "product-loop",
+        "social-loop",
+        "bulk-reseller"
+      ],
+      "alt": "F2 Labs headphone original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/lamp.webp",
+      "width": 1254,
+      "height": 1254,
+      "slots": [
+        "product-flute",
+        "social-flute",
+        "home-promotion",
+        "bulk-gifting"
+      ],
+      "alt": "F2 Labs lamp original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/organizer.webp",
+      "width": 1254,
+      "height": 1254,
+      "slots": [
+        "product-grid",
+        "social-grid",
+        "bulk-packing"
+      ],
+      "alt": "F2 Labs organizer original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/phone.webp",
+      "width": 1254,
+      "height": 1254,
+      "slots": [
+        "product-tilt",
+        "social-tilt"
+      ],
+      "alt": "F2 Labs phone original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/print.webp",
+      "width": 1536,
+      "height": 1024,
+      "slots": [
+        "printing-studio",
+        "about-process",
+        "production-detail"
+      ],
+      "alt": "F2 Labs print original concept render",
+      "source": "Built-in image generation, 9 December 2026",
+      "status": "concept-preview; replace with approved product/studio media before final acceptance"
+    },
+    {
+      "path": "/images/f2-labs-logo.png",
+      "width": 1080,
+      "height": 1920,
+      "slots": [
+        "header-wordmark",
+        "footer-wordmark",
+        "admin-wordmark"
+      ],
+      "alt": "F2 Labs official logo",
+      "source": "User-supplied: sample assets/F2 Wallpaper (1).png",
+      "status": "approved by user for website use, 22 December 2026"
+    },
+    {
+      "path": "/images/f2-labs-printer.png",
+      "width": 1024,
+      "height": 1536,
+      "slots": [
+        "footer-printer",
+        "account-art"
+      ],
+      "alt": "The Bambu Lab A1 3D printer used at F2 Labs",
+      "source": "User-supplied: sample assets/printer_F2.png",
+      "status": "approved by user for website use, 22 December 2026"
+    }
+  ],
+  "native": [
+    {
+      "path": "src/components/brand.tsx",
+      "slots": [
+        "wordmark"
+      ],
+      "source": "Layout displays user-supplied F2 Wallpaper (1).png",
+      "status": "uses approved official logo"
+    },
+    {
+      "path": "src/app/icon.svg",
+      "width": 64,
+      "height": 64,
+      "slots": [
+        "favicon"
+      ],
+      "source": "SVG layout embeds the F2 lettering from the user-supplied logo without redrawing it",
+      "status": "uses approved official logo"
+    }
+  ],
+  "pending": [
+    "Actual packing and dispatch photography",
+    "Final approved product colorways and compatibility",
+    "Additional studio photography beyond the approved printer image"
+  ],
+  "generation": {
+    "tool": "built-in image_gen",
+    "promptSet": "docs/image-prompts.md"
+  }
+}
