@@ -12,6 +12,7 @@ export function AdminGlyph({ name }: { name: string }) {
     collections: <><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M7 7V3h10v4M8 12h8"/></>,
     audit: <><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></>,
     staff: <><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a6 6 0 0 1 3 6"/></>,
+    announcements: <><path d="m3 10 13-6v16L3 14v-4ZM6 15l1 6h4l-2-5M20 8l2-1M20 12h3M20 16l2 1"/></>,
   };
   return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] ?? paths.overview}</svg>;
 }

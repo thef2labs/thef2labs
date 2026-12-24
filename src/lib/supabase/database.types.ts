@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcement_images: {
+        Row: {
+          byte_size: number
+          content_hash: string
+          created_at: string
+          created_by: string
+          height: number
+          id: string
+          ready: boolean
+          storage_path: string
+          width: number
+        }
+        ComputedFields: never
+        Insert: {
+          byte_size: number
+          content_hash: string
+          created_at?: string
+          created_by: string
+          height: number
+          id: string
+          ready?: boolean
+          storage_path: string
+          width: number
+        }
+        Update: {
+          byte_size?: number
+          content_hash?: string
+          created_at?: string
+          created_by?: string
+          height?: number
+          id?: string
+          ready?: boolean
+          storage_path?: string
+          width?: number
+        }
+        Relationships: []
+      }
       catalog_assets: {
         Row: {
           alt_text: string
@@ -1450,6 +1487,63 @@ export type Database = {
         }
         Relationships: []
       }
+      storefront_announcement_settings: {
+        Row: {
+          enabled: boolean
+          ends_at: string | null
+          id: string
+          image_alt: string
+          image_id: string | null
+          link_label: string
+          link_path: string
+          message: string
+          placement: string
+          row_version: number
+          starts_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          ends_at?: string | null
+          id?: string
+          image_alt?: string
+          image_id?: string | null
+          link_label?: string
+          link_path?: string
+          message?: string
+          placement?: string
+          row_version?: number
+          starts_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          ends_at?: string | null
+          id?: string
+          image_alt?: string
+          image_id?: string | null
+          link_label?: string
+          link_path?: string
+          message?: string
+          placement?: string
+          row_version?: number
+          starts_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storefront_announcement_settings_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "announcement_images"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       storefront_banners: {
         Row: {
           alt_text: string
@@ -1571,6 +1665,43 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      storefront_announcement: {
+        Row: {
+          ends_at: string | null
+          id: string | null
+          image_alt: string | null
+          image_url: string | null
+          link_label: string | null
+          link_path: string | null
+          message: string | null
+          placement: string | null
+          row_version: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          ends_at?: string | null
+          id?: string | null
+          image_alt?: string | null
+          image_url?: never
+          link_label?: string | null
+          link_path?: string | null
+          message?: string | null
+          placement?: string | null
+          row_version?: number | null
+        }
+        Update: {
+          ends_at?: string | null
+          id?: string | null
+          image_alt?: string | null
+          image_url?: never
+          link_label?: string | null
+          link_path?: string | null
+          message?: string | null
+          placement?: string | null
+          row_version?: number | null
+        }
+        Relationships: []
       }
       storefront_catalog: {
         Row: {
@@ -1734,6 +1865,14 @@ export type Database = {
           order_ref: string
           reason: string
           request_id: string
+        }
+        Returns: Json
+      }
+      admin_save_announcement: {
+        Args: {
+          p_expected_version: number
+          p_request_id: string
+          p_settings: Json
         }
         Returns: Json
       }

@@ -1,0 +1,13 @@
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:24px;align-items:start}
+.grid>section,.grid>aside{min-width:0}.grid fieldset{min-width:0}.grid small{display:block;color:#647164;font-size:12px;line-height:1.5;margin-top:6px}
+.status{font-size:13px;font-weight:600;border:1px solid #dbe3d6;background:#edf1e7;padding:6px 12px;border-radius:20px}
+.fieldHeading{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.imageEditor{padding:24px;border-top:1px solid #e2e6df;display:grid;gap:12px;font-size:14px}
+.imageEditor label{display:grid;gap:8px;font-weight:600}.imageEditor input{width:100%;min-width:0;border:1px solid #cbd4c7;border-radius:6px;padding:10px;font-size:14px;background:#fff}
+.preview{position:relative;padding:18px 48px 18px 20px;display:flex;align-items:center;gap:12px;background:#edf1e9;color:#20392d;min-height:66px;border-bottom:1px solid #dce3d7}
+.preview>img{width:36px;height:36px;object-fit:cover;border-radius:6px;flex:none}.preview>div{min-width:0}.preview p{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.previewLink{display:inline-block;margin-top:4px;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.previewClose{position:absolute;right:16px;top:16px;font-size:22px;line-height:1}
+.preview[data-placement=popup]{display:block;padding:28px 24px;background:#fff;text-align:center}.preview[data-placement=popup]>img{width:100%;height:170px;object-fit:contain;border-radius:8px;margin-bottom:18px;background:#f4f5ef}.preview[data-placement=popup] p{font-size:24px;font-weight:650;line-height:1.3;letter-spacing:-.02em}.preview[data-placement=popup] .previewLink{background:#20392d;color:white;border-radius:8px;padding:10px 18px;text-decoration:none;margin-top:18px}
+.previewNote,.note{font-size:13px;line-height:1.6;color:#647164;margin:0;padding:18px 22px}.note{padding:0 4px}.grid input[type=datetime-local]{min-width:0;width:100%}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.grid>aside{order:-1}.preview[data-placement=popup]{max-width:400px;margin:auto}}
+@media(max-width:450px){.actions>button{width:100%;justify-content:center}.imageEditor{padding:18px}.grid{gap:16px}}

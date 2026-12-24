@@ -20,6 +20,9 @@ import type { AdminSearch, AdminActivityPage } from "@/lib/admin/operations-type
 import type { StaffDirectory } from "@/lib/admin/staff-types";
 import { StaffManager } from "./staff-manager";
 import { ActivityLog } from "./activity-log";
+import { AnnouncementsEditor } from "./announcements-editor";
+import type { AnnouncementRecord } from "@/lib/announcements";
+import { readEnvironment } from "@/lib/environment";
 
 export async function ConnectedAdmin({ path, environment, search = {} }: { path: string[]; environment: string; search?: AdminSearch }) {
   let session = await staffSession();
@@ -34,7 +37,7 @@ export async function ConnectedAdmin({ path, environment, search = {} }: { path:
   if (!mfa) return <><StaffMfa/><div className={mfaStyles.navigation}><ConnectedAccountNavigation/></div></>;
   if (!staff) redirect("/account");
   const section = path[0] ?? "overview", owner = staff.role === "owner", catalog = staff.role !== "support";
-  const allowed = ["overview", "orders", ...(catalog ? ["products", "collections", "inventory"] : []), "inquiries", ...(owner ? ["staff", "audit"] : [])];
+  const allowed = ["overview", "orders", ...(catalog ? ["products", "collections", "inventory", "announcements"] : []), "inquiries", ...(owner ? ["staff", "audit"] : [])];
   const filters = Object.fromEntries(Object.entries(search).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].length <= 1000));
   const page = /^\d{1,4}$/.test(filters.page ?? "") && Number(filters.page) > 0 ? Number(filters.page) : 1;
   const content = await (async () => {
@@ -43,6 +46,7 @@ export async function ConnectedAdmin({ path, environment, search = {} }: { path:
     if (path[1] && !isUuid(path[1]) && !(section === "products" && path[1] === "new")) notFound();
     if (section === "products") return path[1] ? <OperationsProductDetail client={client} id={path[1]} returnTo={filters.returnTo}/> : <OperationsProducts client={client} q={filters.q} status={filters.status} page={page}/>;
     if (section === "collections") { const result = await client.from("collections").select("id,name,slug,description,is_active,row_version").order("display_order").order("name").limit(100); return <CollectionsEditor collections={adminData(result)}/>; }
+    if (section === "announcements") return <AnnouncementsEditor record={adminData<AnnouncementRecord>(await client.from("storefront_announcement_settings").select("*").single())}/>;
     if (section === "inventory") return <OperationsInventory client={client} q={filters.q} low={filters.low === "1"} page={page}/>;
     if (section === "orders") return path[1] ? <OperationsOrderDetail client={client} id={path[1]} role={staff.role} returnTo={filters.returnTo}/> : <OperationsOrders client={client} role={staff.role} userId={user.id} filters={filters}/>;
     if (section === "inquiries") {
@@ -67,5 +71,5 @@ export async function ConnectedAdmin({ path, environment, search = {} }: { path:
     }
     return <OperationsOverview client={client} role={staff.role} from={filters.from} to={filters.to}/>;
   })();
-  return <div className="admin-app admin-connected"><a className="op-skip-link" href="#admin-content">Skip to workspace</a><ConnectedSidebar sections={allowed} current={section} account={{email:user.email ?? "Staff account",role:staff.role}}/><div className="admin-body"><header className="admin-topbar"><div><span className="op-workspace-label">Admin</span><span className="admin-environment">{environment} · Test Mode</span></div><AdminAccount email={user.email ?? "Staff account"} role={staff.role}/></header><main className="admin-main" id="admin-content" tabIndex={-1}>{section !== "overview" && <nav className="admin-breadcrumbs" aria-label="Admin breadcrumbs"><Link href="/admin">Workspace</Link><span>/</span><span>{section[0].toUpperCase() + section.slice(1)}</span>{path[1] && <><span>/</span><span>{path[1] === "new" ? "New product" : "Detail"}</span></>}</nav>}{content}</main></div></div>;
+  return <div className="admin-app admin-connected"><a className="op-skip-link" href="#admin-content">Skip to workspace</a><ConnectedSidebar sections={allowed} current={section} account={{email:user.email ?? "Staff account",role:staff.role}} paymentMode={readEnvironment().payment}/><div className="admin-body"><header className="admin-topbar"><div><span className="op-workspace-label">Admin</span><span className="admin-environment">{environment} · {readEnvironment().payment === "live" ? "Live Mode" : readEnvironment().payment === "test" ? "Test Mode" : "Payments disabled"}</span></div><AdminAccount email={user.email ?? "Staff account"} role={staff.role}/></header><main className="admin-main" id="admin-content" tabIndex={-1}>{section !== "overview" && <nav className="admin-breadcrumbs" aria-label="Admin breadcrumbs"><Link href="/admin">Workspace</Link><span>/</span><span>{section === "announcements" ? "Offers & announcements" : section[0].toUpperCase() + section.slice(1)}</span>{path[1] && <><span>/</span><span>{path[1] === "new" ? "New product" : "Detail"}</span></>}</nav>}{content}</main></div></div>;
 }
