@@ -1,0 +1,62 @@
+.shell {
+  width: min(1120px, calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+  padding-block: 48px 88px;
+}
+
+.heading { margin-bottom: 32px; }
+.heading :global(.kicker) { margin-bottom: 10px; font-size: 11px; }
+.heading h1 { margin: 0; font-size: clamp(30px, 3vw, 38px); line-height: 1.2; letter-spacing: -.025em; font-weight: 650; }
+
+.layout { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 40px; align-items: start; }
+.sidebar { min-width: 0; }
+.sidebar :global(.account-nav) { display: flex; flex-direction: column; gap: 4px; }
+.sidebar a, .sidebar button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 46px; border-radius: 8px; background: transparent; font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--muted); }
+.sidebar a:hover, .sidebar button:hover { background: var(--off); color: var(--ink); }
+.sidebar a[aria-current="page"] { color: var(--action); background: #fff1e9; font-weight: 600; }
+.sidebar svg { flex-shrink: 0; }
+.sidebar button { margin-top: 16px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+.sidebar :global([role="status"]):empty { display: none; }
+.sidebar :global([role="status"]) { font-size: 13px; padding: 8px 14px; }
+
+.panel { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 32px; }
+.panel h2 { margin: 0 0 10px; font-size: 23px; line-height: 1.3; letter-spacing: -.02em; font-weight: 600; }
+.panel h3 { font-size: 18px; line-height: 1.4; margin-block: 0 16px; }
+.panel p { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.panel :global(.account-email) { margin: 0 0 28px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.panel :global(.form-grid) { gap: 22px; }
+.panel :global(.field) { gap: 8px; font-size: 14px; line-height: 1.5; }
+.panel :global(.field) input { min-height: 48px; padding: 11px 14px; line-height: 1.5; background: #fff; }
+.panel :global(.button) { width: fit-content; max-width: 100%; min-height: 46px; padding: 12px 22px; border-radius: 8px; font-size: 14px; gap: 10px; }
+.panel :global(.profile-form) { max-width: 580px; }
+.panel :global(.profile-form) :global(.button) { margin-top: 4px; }
+.panel :global([role="status"]):empty { display: none; }
+.panel :global([role="status"]) { margin: 0; }
+.panel :global(.password-settings) { max-width: 580px; padding: 0; border: 0; border-radius: 0; }
+.panel :global(.password-settings) h2, .panel :global(.orders-page) > h2 { font-size: 23px; line-height: 1.3; }
+.panel :global(.password-settings) :global(.signin-submit) { width: fit-content; }
+.panel :global(.empty-state) { padding: 40px 0; }
+.panel :global(.empty-state) p { margin-bottom: 20px; }
+.panel :global(.error) { color: #a72915; }
+.panel :global(.demo-panel) { padding: 20px; margin-block: 16px; }
+.panel :global(.orders-test-label) { margin-bottom: 24px; }
+
+@media (max-width: 800px) {
+  .shell { padding-block: 32px 64px; }
+  .heading { margin-bottom: 24px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .sidebar :global(.account-nav) { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; gap: 6px; padding: 2px 2px 12px; border-bottom: 1px solid var(--line); }
+  .sidebar a, .sidebar button { flex-shrink: 0; white-space: nowrap; padding: 10px 12px; min-height: 44px; font-size: 13px; gap: 8px; }
+  .sidebar button { margin: 0; border: 0; border-radius: 8px; }
+  .panel { padding: 26px; }
+}
+
+@media (max-width: 480px) {
+  .shell { width: calc(100% - 40px); padding-top: 28px; }
+  .layout { gap: 20px; }
+  .panel { padding: 22px 18px; border-radius: 10px; }
+  .panel h2, .panel :global(.password-settings) h2, .panel :global(.orders-page) > h2 { font-size: 21px; }
+  .panel :global(.account-email) { padding-bottom: 20px; margin-bottom: 24px; }
+  .sidebar a, .sidebar button { padding-inline: 10px; }
+  .sidebar svg { width: 16px; height: 16px; }
+}

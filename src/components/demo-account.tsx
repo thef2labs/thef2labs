@@ -1,0 +1,14 @@
+"use client";
+import { useState } from "react";
+import { AccountEntry } from "./account-entry";
+import { Icon } from "./icon";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { clearDemoOrder } from "@/lib/demo-order";
+import { useHydrated } from "@/lib/use-hydrated";
+export function DemoLogin({ returnTo }: { returnTo: string }) {
+  const hydrated = useHydrated(); const [submitted, setSubmitted] = useState(false);
+  return <AccountEntry><div className="signin-preview">Sample account preview · No email is sent and no real account or authenticated session is created.</div><form method="post" className="signin-form" onSubmit={e => { e.preventDefault(); setSubmitted(true); }}><label className="field">Email address<span className="signin-input"><Icon name="mail" size={19}/><input type="email" name="email" placeholder="you@example.com" required autoComplete="email"/></span></label><p className="signin-help">Explore the account flow with sample details.</p><button className="button signin-submit" disabled={!hydrated}><span>Preview email sign-in</span><Icon name="arrow" size={19}/></button></form>{submitted && <div role="status" className="signin-preview-result"><p className="form-message">This demonstrates the account entry screen. No code was sent.</p><Link href={returnTo} className="text-link">Continue to sample {returnTo === "/checkout" ? "checkout" : "account"} →</Link></div>}</AccountEntry>;
+}
+export function AccountNavigation() { const router = useRouter(); return <nav className="account-nav" aria-label="Account navigation"><Link href="/account">Overview</Link><Link href="/account/addresses">Saved addresses</Link><Link href="/account/orders">Order history</Link><button onClick={() => { clearDemoOrder(); router.push("/account/login"); }}>Leave sample account</button></nav>; }
+export function DemoAddresses() { const hydrated = useHydrated(); const [message, setMessage] = useState(""); return <><h2>Saved addresses</h2><p className="muted">This previews address editing. Nothing is saved to an account.</p><form method="post" className="form-grid" onSubmit={e => { e.preventDefault(); setMessage("Demonstration complete. No address was saved."); }}><label className="field">Recipient name<input autoComplete="name" required placeholder="Sample recipient"/></label><label className="field">Street address<input autoComplete="street-address" required placeholder="Sample street"/></label><div className="form-grid two"><label className="field">City<input autoComplete="address-level2" required/></label><label className="field">PIN code<input autoComplete="postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" required/></label></div><button className="button" disabled={!hydrated}>Preview saving address</button><p role="status">{message}</p></form></>; }

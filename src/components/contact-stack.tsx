@@ -1,0 +1,5 @@
+"use client";
+import { useState } from "react";
+import Image from "next/image";
+import { useStore } from "./store-provider";
+export function ContactStack() { const { catalog, mode } = useStore(); const products = catalog.length ? catalog : [{ name: "The F2 Labs printer", images: ["/images/f2-labs-printer.png"] }]; const [currentIndex, setIndex] = useState(0); const index = currentIndex % products.length; return <div className="contact-stack"><span className="stack-counter" aria-live="polite">0{index + 1} / 0{products.length}</span><Image className="stack-back" src={products[(index + 1) % products.length].images[0]} alt="" width={350} height={500}/><Image className="stack-main" src={products[index].images[0]} alt={`${products[index].name}${mode === "fixture" ? " concept study" : ""}`} width={350} height={500}/><div className="stack-controls"><button className="icon-button" aria-label="Previous product image" onClick={() => setIndex((index + products.length - 1) % products.length)}>←</button><button className="icon-button" aria-label="Next product image" onClick={() => setIndex((index + 1) % products.length)}>→</button></div></div>; }

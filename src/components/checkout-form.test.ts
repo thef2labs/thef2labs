@@ -1,0 +1,21 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import { CheckoutForm } from "./checkout-form";
+import { checkoutConfig } from "@/lib/checkout-config";
+import type { CheckoutQuote, CheckoutStatus } from "@/lib/checkout-rules";
+vi.mock("./store-provider", () => ({ useCart: () => ({ lines: [], ready: true, consume: vi.fn() }) }));
+vi.mock("@/lib/use-hydrated", () => ({ useHydrated: () => true }));
+const quote: CheckoutQuote = { token: "0".repeat(64), items: [], subtotalPaise: 10000, shippingPaise: 0, taxPaise: 0, taxMode: "none", totalPaise: 10000, currency: "INR", delivery: { label: "Test", recipient_name: "Test customer", phone: "9000000000", address_line_1: "Test street", address_line_2: "", city: "Test", region: "Test", postal_code: "560001", country_code: "IN" }, rules: checkoutConfig };
+const order: CheckoutStatus = { id: "test", reference: "F2-TEST", paymentState: "pending", providerState: "ready", providerOrderId: "order_Test", totalPaise: 10000, currency: "INR", expiresAt: "2030-01-01T00:00:00Z", keyId: "rzp_test_synthetic" };
+it.each(["authorized", "paid", "payment_received_review", "expired"])("does not offer another payment for a %s checkout", state => {
+  const html = renderToStaticMarkup(createElement(CheckoutForm, { email: "test@f2labs.invalid", profile: null, addresses: [], resume: { order: { ...order, paymentState: state }, quote } }));
+  expect(html).not.toMatch(/>Pay .* in Test Mode/);
+  expect(html).toContain(state === "authorized" ? "Check payment status" : "View your order");
+  if (["authorized", "payment_received_review"].includes(state)) expect(html).toContain("Please do not pay again");
+});
+it("keeps a pending provider order resumable", () => {
+  const html = renderToStaticMarkup(createElement(CheckoutForm, { email: "test@f2labs.invalid", profile: null, addresses: [], resume: { order, quote } }));
+  expect(html).toContain("in Test Mode");
+  expect(html).toContain("Cancel this checkout and start again");
+});

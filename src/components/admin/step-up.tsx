@@ -1,0 +1,7 @@
+"use client";
+import { useState } from "react";
+import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
+export function RefundStepUp() {
+  const [code, setCode] = useState(""), [pending, setPending] = useState(false), [message, setMessage] = useState("");
+  return <details className="op-step-up"><summary>Verify your authenticator for sensitive actions</summary><form method="post" className="admin-form" onSubmit={async event => { event.preventDefault(); setPending(true); setMessage(""); try { const client = createBrowserSupabaseClient(), factors = await client.auth.mfa.listFactors(); if (factors.error || !factors.data.totp[0]) throw new Error(); const verified = await client.auth.mfa.challengeAndVerify({ factorId: factors.data.totp[0].id, code }); if (verified.error) throw new Error(); setCode(""); setMessage("Authenticator verified. You can confirm your refund for the next 10 minutes."); } catch { setMessage("That code could not be verified. Try the current code from your authenticator."); } finally { setPending(false); } }}><label>Current authenticator code<input value={code} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}/></label><button className="admin-button admin-button-secondary" disabled={pending || code.length !== 6}>{pending ? "Verifying…" : "Verify authenticator"}</button><p role="status">{message}</p></form></details>;
+}

@@ -1,0 +1,52 @@
+.root { min-width: 0; }
+.header { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 26px; }
+.header h2:focus, .formTitle:focus { outline: none; }
+.root .header p { margin: 0; }
+.header > :global(.button) { flex-shrink: 0; }
+
+.empty { padding: 34px 12px 40px; text-align: center; }
+.emptyIcon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; color: var(--muted); background: var(--off); margin-bottom: 20px; }
+.root .empty h3 { margin-bottom: 8px; font-weight: 600; }
+.root .empty p { margin: 0 0 24px; }
+
+.form { max-width: 680px; border-top: 1px solid var(--line); padding-top: 24px; }
+.root .formTitle { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+.root .formHint { margin: 0 0 22px; font-size: 13px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field { align-content: start; }
+.wide, .formActions { grid-column: 1 / -1; }
+.root .field input { min-width: 0; }
+.field input::placeholder { color: #747b77; opacity: 1; font-size: 14px; }
+.formActions { display: flex; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding-top: 22px; margin-top: 6px; }
+.secondary { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 11px 20px; min-height: 46px; font-size: 14px; font-weight: 500; }
+.secondary:hover { background: var(--off); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.cardHeading { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+.root .cardHeading h3 { font-size: 16px; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.cardIcon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: var(--off); color: var(--muted); }
+.card address { font-size: 14px; font-style: normal; line-height: 1.7; color: var(--muted); overflow-wrap: anywhere; }
+.card address > * { display: block; }
+.card address strong { color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+.phone { margin-top: 12px; }
+.cardActions { display: flex; flex-wrap: wrap; gap: 8px 18px; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 8px; }
+.cardActions button, .confirmation button { min-height: 44px; border: 0; background: transparent; padding: 8px 0; font-size: 13px; font-weight: 500; }
+.cardActions button:hover, .confirmation button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cardActions button:last-child { color: var(--muted); }
+.confirmation { margin-top: 10px; padding: 12px; border-radius: 7px; background: #fff3ee; }
+.root .confirmation p { margin: 0; color: var(--ink); font-size: 13px; }
+.confirmation > div { display: flex; flex-wrap: wrap; gap: 16px; }
+.confirmation button:last-child { color: #a72915; }
+.root .feedback { padding: 12px 14px; border-radius: 8px; margin: 0 0 22px; font-size: 14px; }
+.feedback:focus { outline: none; }
+.root .success { background: #edf5ef; color: #285f3d; }
+.root .failure { background: #fff1ee; color: #a72915; }
+
+@media (max-width: 540px) {
+  .header { flex-direction: column; gap: 16px; margin-bottom: 22px; }
+  .form { padding-top: 20px; }
+  .fields { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .empty { padding: 24px 0 30px; }
+  .card { padding: 18px; }
+}
