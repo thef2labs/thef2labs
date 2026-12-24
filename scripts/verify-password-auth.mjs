@@ -27,8 +27,8 @@ try{
   await page.goto(origin+'/account/security');await savePassword(page,firstPassword);
   await page.getByRole('navigation',{name:'Account navigation'}).getByRole('button',{name:'Sign out',exact:true}).click();await expect(page).toHaveURL(origin+'/account/login');
   await signIn(page,email,'incorrect-test-password');await expect(page.locator('main:visible').getByRole('alert')).toContainText('email or password is incorrect');
-  await page.getByLabel('Password',{exact:true}).fill(firstPassword);await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page).toHaveURL(origin+'/account');
-  await page.reload();await expect(page.getByRole('main')).toContainText(email);
+  await page.getByLabel('Password',{exact:true}).fill(firstPassword);await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page).toHaveURL(origin+'/collections');
+  await page.goto(origin+'/account');await page.reload();await expect(page.getByRole('main')).toContainText(email);
   const denied=await context.request.post(origin+'/api/admin/operations',{headers:{Origin:origin},data:{kind:'product',id:randomUUID()}});check(denied.status()===403,'Password sign-in granted staff access');
   await page.getByRole('navigation',{name:'Account navigation'}).getByRole('button',{name:'Sign out',exact:true}).click();await expect(page).toHaveURL(origin+'/account/login');
 
@@ -53,7 +53,7 @@ try{
     check(!!(await publicClient().auth.signInWithPassword({email:signupEmail,password:body.password})).error,'Unconfirmed account signed in');
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(signup.data.user)});
   });
-  await signupPage.goto(origin+'/account/login');await signupPage.getByRole('button',{name:'Create an account',exact:true}).click();await signupPage.locator('main:visible').getByLabel('Email address',{exact:true}).fill(signupEmail);await signupPage.getByLabel('Password',{exact:true}).fill(firstPassword);await signupPage.getByLabel('Confirm new password',{exact:true}).fill(firstPassword);await signupPage.getByRole('button',{name:'Create account',exact:true}).click();await expect(signupPage.getByLabel('Six-digit code',{exact:true})).toBeVisible();await signupPage.getByLabel('Six-digit code',{exact:true}).fill(signupCode);await signupPage.getByRole('button',{name:'Verify and continue',exact:true}).click();await expect(signupPage).toHaveURL(origin+'/account');signupCode='';
+  await signupPage.goto(origin+'/account/login');await signupPage.getByRole('button',{name:'Create an account',exact:true}).click();await signupPage.locator('main:visible').getByLabel('Email address',{exact:true}).fill(signupEmail);await signupPage.getByLabel('Password',{exact:true}).fill(firstPassword);await signupPage.getByLabel('Confirm new password',{exact:true}).fill(firstPassword);await signupPage.getByRole('button',{name:'Create account',exact:true}).click();await expect(signupPage.getByLabel('Six-digit code',{exact:true})).toBeVisible();await signupPage.getByLabel('Six-digit code',{exact:true}).fill(signupCode);await signupPage.getByRole('button',{name:'Verify and continue',exact:true}).click();await expect(signupPage).toHaveURL(origin+'/collections');signupCode='';
   const confirmed=await testAdmin.auth.admin.getUserById(created[1]);check(!!confirmed.data.user?.email_confirmed_at,'Signup did not confirm email');
 
   phase='staff MFA after password sign-in';console.log('Checking password sign-in preserves staff authenticator enforcement…');

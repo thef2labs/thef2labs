@@ -1,3 +1,4 @@
+import { ShippingInformation } from "@/components/shipping-information";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 const content: Record<string, { title: string; intro: string; sections: [string,string][] }> = {
@@ -8,6 +9,6 @@ const content: Record<string, { title: string; intro: string; sections: [string,
 };
 export function generateStaticParams() { return Object.keys(content).map(slug => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { return { title: content[(await params).slug]?.title ?? "Not found" }; }
-async function Content({ params }: { params: Promise<{ slug: string }> }) { const p = content[(await params).slug]; if (!p) notFound(); return <main className="wrap policy-page section"><p className="kicker">F2 Labs / Draft information</p><h1>{p.title}</h1><p className="lede">{p.intro}</p><div className="demo-panel">Draft preview content · Business approval is pending. These are not approved production policies.</div>{p.sections.map(([title, text]) => <section key={title}><h2>{title}</h2><p className="muted">{text}</p></section>)}</main>; }
+async function Content({ params }: { params: Promise<{ slug: string }> }) { const slug = (await params).slug; if (slug === "shipping") return <ShippingInformation/>; const p = content[slug]; if (!p) notFound(); return <main className="wrap policy-page section"><p className="kicker">F2 Labs / Draft information</p><h1>{p.title}</h1><p className="lede">{p.intro}</p><div className="demo-panel">Draft preview content · Business approval is pending. These are not approved production policies.</div>{p.sections.map(([title, text]) => <section key={title}><h2>{title}</h2><p className="muted">{text}</p></section>)}</main>; }
 
 export default function Page({ params }: { params: Promise<{ slug: string }> }) { return <Suspense fallback={<main className="wrap editorial section" aria-busy="true"><p>Loading page…</p></main>}><Content params={params}/></Suspense>; }

@@ -1,0 +1,81 @@
+F2 Labs cumulative payment, product and navigation update - 24 December 2026
+
+Extract f2labs-navigation-payments-update.zip and upload its CONTENTS at the
+GitHub repository root. This supersedes f2labs-payments-products-update.zip.
+Do not upload the ZIP as website source. It contains no real credentials.
+Existing database migrations and product imports are already applied.
+In Vercel Production, set PURCHASES_ENABLED=false to deploy while launch setup
+is pending. See docs/live-payments.md for the approval variable and live setup.
+Use https://thef2labs-staging.vercel.app for browser testing.
+
+.env.example
+docs/live-payment-update-files.txt
+docs/live-payments.env.example
+docs/live-payments.md
+docs/navigation-update-files.txt
+docs/owner-catalog-prices.md
+docs/razorpay-setup.md
+docs/shopping-navigation-2026-12-24.md
+docs/staging-deployment.md
+docs/staging.env.example
+docs/vercel-payment-cron.example.json
+docs/verification.md
+package.json
+public/images/real-models/helmet-holder-blue.png
+public/images/real-models/helmet-holder-red.png
+public/images/real-models/helmet-holder-white.png
+public/images/real-models/helmet-holder-yellow.png
+scripts/apply-owner-catalog.mjs
+scripts/verify-auth-entry.mjs
+scripts/verify-live-commerce.mjs
+scripts/verify-owner-catalog-browser.mjs
+scripts/verify-owner-prices.mjs
+scripts/verify-password-auth.mjs
+scripts/verify-shopping-navigation.mjs
+src/app/api/admin/operations/route.ts
+src/app/api/payments/razorpay/webhook/route.test.ts
+src/app/api/payments/razorpay/webhook/route.ts
+src/components/account-shell.module.css
+src/components/account-shell.tsx
+src/components/admin/order-detail.tsx
+src/components/admin/order-operations.tsx
+src/components/admin/orders.tsx
+src/components/admin/overview.tsx
+src/components/checkout-form.test.ts
+src/components/checkout-form.tsx
+src/components/collection-view.tsx
+src/components/connected-account.tsx
+src/components/connected-checkout.tsx
+src/components/connected-orders.test.ts
+src/components/connected-orders.tsx
+src/components/customer-order-operations.tsx
+src/components/home-hero.module.css
+src/components/model-detail.tsx
+src/components/product-card.tsx
+src/components/product-detail.tsx
+src/components/site-header.tsx
+src/components/store-overlays.tsx
+src/lib/admin/operations-server.ts
+src/lib/admin/operations-types.ts
+src/lib/admin/refund-server.test.ts
+src/lib/admin/refund-server.ts
+src/lib/auth-rules.ts
+src/lib/catalog-server.ts
+src/lib/catalog.ts
+src/lib/checkout-config.ts
+src/lib/checkout-rules.test.ts
+src/lib/checkout-rules.ts
+src/lib/checkout-service.test.ts
+src/lib/checkout-service.ts
+src/lib/connected-rules.test.ts
+src/lib/environment.test.ts
+src/lib/owner-catalog.json
+src/lib/password-rules.test.ts
+src/lib/razorpay-server.test.ts
+src/lib/razorpay-server.ts
+src/lib/real-models.test.ts
+src/lib/real-models.ts
+src/lib/supabase/database.types.ts
+supabase/migrations/20261224010000_live_commerce.sql
+supabase/verify_live_commerce.sql
+tsconfig.json

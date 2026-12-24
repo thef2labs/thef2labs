@@ -14,8 +14,8 @@ describe("authentication boundaries", () => {
     expect(localAccountRedirects("http://127.0.0.1:3100", false)).toEqual([]);
   });
   it.each(["https://example.com", "http://user:pass@localhost:3100", "http://localhost:3100/account", "http://localhost:3100?next=other", "invalid", undefined])("does not create alias redirects for invalid or nonlocal origins %s", origin => expect(localAccountRedirects(origin, true)).toEqual([]));
-  it.each(["https://evil.example", "//evil.example", "/\\evil.example", "/admin/../account", "/account?returnTo=https://evil.example", "/account%0a", "javascript:alert(1)"])("rejects untrusted return path %s", value => expect(safeReturnPath(value)).toBe("/account"));
-  it.each(["/checkout", "/admin", "/admin/inquiries", "/account/addresses"])("keeps intended internal return path %s", value => expect(safeReturnPath(value)).toBe(value));
+  it.each([undefined, "https://evil.example", "//evil.example", "/\\evil.example", "/admin/../account", "/collections/../admin", "/account?returnTo=https://evil.example", "/account%0a", "javascript:alert(1)"])("returns shoppers to collections for a missing or untrusted return path %s", value => expect(safeReturnPath(value)).toBe("/collections"));
+  it.each(["/collections", "/collections/gaming", "/checkout", "/admin", "/admin/inquiries", "/account", "/account/security", "/account/orders/order-123", "/account/addresses"])("keeps intended internal return path %s", value => expect(safeReturnPath(value)).toBe(value));
   it("requires a matching Origin and rejects cross-site writes", () => {
     expect(sameOrigin(new Request("https://store.example/api/account/profile", { headers: { Origin: "https://evil.example" } }))).toBe(false);
     expect(sameOrigin(new Request("https://store.example/api/account/profile", { headers: { Origin: "https://store.example" } }))).toBe(true);

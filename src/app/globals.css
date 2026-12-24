@@ -1502,6 +1502,13 @@ select {
 .cart-availability strong { font-size:14px; font-weight:600; color:#44543c }
 .cart-availability p { margin:7px 0 0; line-height:1.7 }
 .cart-summary>.button:disabled { opacity:1; background:#747e6f; color:#fff }
+.shipping-announcement { background:#edf1eb; color:#263e32; text-align:center; padding:8px 16px; font-size:12px; line-height:1.5; }
+.shipping-announcement a { display:inline-block; text-underline-offset:3px; }
+.shipping-announcement a:hover { text-decoration:underline; }
+.shipping-announcement span { margin-inline:5px; }
+.cart-shipping-row { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-block:12px; font-size:14px; }
+.shipping-note, .cart-summary .shipping-note { margin:12px 0 18px; font-size:12px; line-height:1.65; color:var(--muted); }
+.shipping-note a { white-space:nowrap; text-decoration:underline; text-underline-offset:3px; }
 .cart-question-link { display:flex; justify-content:space-between; align-items:center; min-height:48px; gap:10px; font-size:14px; color:#3d5435; margin-block:10px 4px }
 .cart-question-link:hover { text-decoration:underline; text-underline-offset:4px }
 .cart-page-grid {

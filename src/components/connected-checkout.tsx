@@ -1,6 +1,6 @@
 import { requireAccount } from "@/lib/supabase/session";
 import { readEnvironment } from "@/lib/environment";
-import { checkoutAvailable, isUuid, type CheckoutQuote } from "@/lib/checkout-rules";
+import { checkoutAvailable, isUuid, publicShippingPolicy, type CheckoutQuote } from "@/lib/checkout-rules";
 import { CheckoutUnavailable } from "./checkout-unavailable";
 import { CheckoutForm } from "./checkout-form";
 import { orderStatus } from "@/lib/checkout-service";
@@ -19,5 +19,5 @@ export async function ConnectedCheckout({ resumeId }: { resumeId?: string }) {
     if (!result.data) notFound();
     resume = { order: orderStatus(result.data), quote: result.data.quote_snapshot as unknown as CheckoutQuote };
   }
-  return <CheckoutForm email={user.email ?? ""} paymentMode={resume?.order.paymentMode ?? readEnvironment().payment} profile={profile.data} addresses={addresses.data} resume={resume}/>;
+  return <CheckoutForm email={user.email ?? ""} paymentMode={resume?.order.paymentMode ?? readEnvironment().payment} profile={profile.data} addresses={addresses.data} resume={resume} shippingPolicy={publicShippingPolicy()}/>;
 }

@@ -1,6 +1,6 @@
 export function safeReturnPath(value: unknown) {
-  if (typeof value !== "string" || value.length > 300 || /[\\\x00-\x20%?#]/.test(value)) return "/account";
-  return /^\/(?:account(?:\/(?:security|addresses|orders(?:\/[a-zA-Z0-9-]+)?))?|checkout|admin(?:\/[a-zA-Z0-9/-]+)?)$/.test(value) ? value : "/account";
+  if (typeof value !== "string" || value.length > 300 || /[\\\x00-\x20%?#]/.test(value)) return "/collections";
+  return /^\/(?:collections(?:\/[a-z0-9-]+)?|account(?:\/(?:security|addresses|orders(?:\/[a-zA-Z0-9-]+)?))?|checkout|admin(?:\/[a-zA-Z0-9/-]+)?)$/.test(value) ? value : "/collections";
 }
 
 export function sameOrigin(request: Request, canonicalOrigin = process.env.APP_ORIGIN) {

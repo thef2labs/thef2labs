@@ -35,6 +35,8 @@
     "test:color-photos": "node scripts/verify-color-photos.mjs",
     "test:real-models": "node scripts/verify-owner-catalog-browser.mjs",
     "db:verify-owner-prices": "node scripts/verify-owner-prices.mjs",
+    "db:verify-shipping": "node scripts/verify-shipping.mjs",
+    "test:shipping": "node scripts/verify-shipping-browser.mjs",
     "test:responsive-connected": "node scripts/verify-responsive.mjs",
     "test:admin-concurrency": "node scripts/verify-admin-concurrency.mjs",
     "test:admin-workflows": "node scripts/verify-admin-workflows.mjs",

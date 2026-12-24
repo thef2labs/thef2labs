@@ -10,6 +10,7 @@ import { ProductCard } from "./product-card";
 import { Icon } from "./icon";
 import "./product-shopping.css";
 import { ModelDetail } from "./model-detail";
+import { ShippingNote } from "./shipping-note";
 export function ProductDetail({ product: p, initialVariant }: { product: Product; initialVariant?: string }) {
   return p.inquiryOnly ? <ModelDetail product={p} initialVariant={initialVariant}/> : <PurchasableProductDetail product={p} initialVariant={initialVariant}/>;
 }
@@ -23,7 +24,7 @@ function PurchasableProductDetail({ product: p, initialVariant }: { product: Pro
   const [quantity, setQuantity] = useState(1);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
-  const { add, mode, catalog } = useStore();
+  const { add, mode, catalog, shippingPolicy } = useStore();
   const categoryName = p.category[0].toUpperCase() + p.category.slice(1);
   const specifications = [["Material", p.material], ["Dimensions", p.dimensions], ["In the box", p.contents], ...(p.compatibility ? [["Compatibility", p.compatibility]] : []), ...(p.care ? [["Care", p.care]] : []), ...(mode === "fixture" ? [["Care", "Sample care guidance: wipe gently with a damp cloth. Keep away from high heat and direct sunlight."]] : [])].filter(([, value]) => Boolean(value?.trim()));
   const related = browseProducts(undefined, "newest", "", catalog).filter(item => item.id !== p.id).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 3);
@@ -42,6 +43,7 @@ function PurchasableProductDetail({ product: p, initialVariant }: { product: Pro
           <div className="product-selection-total" aria-live="polite"><div><span>Item total</span><small>{quantity} × {formatInr(unit)}{text.trim() ? " · includes personalization" : ""}</small></div><strong>{formatInr(unit * quantity)}</strong></div>
           <div className="purchase-row"><Quantity value={quantity} change={setQuantity} max={Math.min(99, variant.stock)}/><button type="button" className="button" disabled={!variant.stock || tooLong} onClick={() => { try { configuration(p, variant.id, text, quantity); add({ slug: p.slug, variantId: variant.id, text, quantity }); setError(""); } catch(e) { setError((e as Error).message); } }}><Icon name="bag" size={18}/>{variant.stock ? "Add to cart" : "Sold out"}</button></div>
           <p className="product-cart-hint"><Icon name="box" size={16}/>Adding to your cart doesn’t reserve stock.</p>
+          {mode === "connected" && <ShippingNote policy={shippingPolicy}/>}
           {error && <p className="error" role="alert">{error}</p>}
         </div>
         <div className="product-details"><details className="product-disclosure"><summary>About this piece <Icon name="plus" size={16}/></summary><div><p className="product-summary">{p.summary}</p><p className="product-description">{p.description}</p></div></details><details className="product-disclosure"><summary>Details &amp; care <Icon name="plus" size={16}/></summary><dl className="product-specs">{specifications.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>{!specifications.length && <p className="product-color-note">Contact us for dimensions, materials and included components before ordering.</p>}</details></div>

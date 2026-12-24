@@ -5,7 +5,7 @@ import { adminData, adminFailure, requireStaff } from "@/lib/admin/operations-se
 import { integer, object, parseDraft, safeTrackingUrl, text, uuid, OperationError } from "@/lib/admin/operations-rules";
 import { dispatchRefund, reconcileRefund } from "@/lib/admin/refund-server";
 import { jsonValue } from "@/lib/checkout-service";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function POST(request: Request) {
   const reply = (body: object, status: number) => Response.json(body, { status, headers: privateHeaders });
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
         await dispatchRefund((data as { id: string }).id);
       } else if (kind === "refund.reconcile") { await reconcileRefund(id); data = { ok: true }; }
       else throw new OperationError("Unknown staff operation.");
+      if (kind === "collection.save") revalidateTag("storefront-collections", { expire: 0 });
       if (kind.startsWith("catalog.") || kind === "collection.save") { revalidatePath("/", "layout"); }
       revalidatePath("/admin", "page");
       return reply({ ok: true, data }, 200);

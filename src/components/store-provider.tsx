@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useMemo, useState, useSyncExter
 import { addLine, lineKey, priceLine, restoreCart, validateCart, type CartLine } from "@/lib/cart";
 import { products as fixtures, type Product } from "@/lib/catalog";
 import type { StorefrontMode } from "@/lib/config";
+import { defaultShippingPolicy, type ShippingPolicy } from "@/lib/shipping";
+import type { PaymentMode } from "@/lib/environment";
 
 function createCart(catalog: Product[], mode: StorefrontMode) {
   let snapshot = { lines: [] as CartLine[], notice: "", ready: false };
@@ -34,12 +36,12 @@ function createCart(catalog: Product[], mode: StorefrontMode) {
   };
 }
 type Overlay = "cart" | "search" | "menu" | null;
-type Store = { catalog: Product[]; mode: StorefrontMode; canCheckout: boolean; cart: ReturnType<typeof createCart>; overlay: Overlay; open: (name: Overlay) => void; close: () => void; add: (line: CartLine) => void };
+type Store = { catalog: Product[]; mode: StorefrontMode; canCheckout: boolean; paymentMode: PaymentMode; shippingPolicy: ShippingPolicy | null; cart: ReturnType<typeof createCart>; overlay: Overlay; open: (name: Overlay) => void; close: () => void; add: (line: CartLine) => void };
 const Context = createContext<Store | null>(null);
-export function StoreProvider({ children, catalog = fixtures, mode = "fixture", canCheckout = mode === "fixture" }: { children: ReactNode; catalog?: Product[]; mode?: StorefrontMode; canCheckout?: boolean }) {
+export function StoreProvider({ children, catalog = fixtures, mode = "fixture", canCheckout = mode === "fixture", paymentMode = "disabled", shippingPolicy = defaultShippingPolicy }: { children: ReactNode; catalog?: Product[]; mode?: StorefrontMode; canCheckout?: boolean; paymentMode?: PaymentMode; shippingPolicy?: ShippingPolicy | null }) {
   const [overlay, setOverlay] = useState<Overlay>(null);
   const cart = useMemo(() => createCart(catalog, mode), [catalog, mode]);
-  return <Context.Provider value={{ catalog, mode, canCheckout, cart, overlay, open: setOverlay, close: () => setOverlay(null), add: line => { cart.write(addLine(cart.get().lines, line, catalog)); setOverlay("cart"); } }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ catalog, mode, canCheckout, paymentMode, shippingPolicy, cart, overlay, open: setOverlay, close: () => setOverlay(null), add: line => { cart.write(addLine(cart.get().lines, line, catalog)); setOverlay("cart"); } }}>{children}</Context.Provider>;
 }
 export function useStore() { const value = useContext(Context); if (!value) throw new Error("StoreProvider is required"); return value; }
 export function useCart() {

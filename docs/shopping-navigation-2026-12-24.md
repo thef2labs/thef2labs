@@ -1,0 +1,13 @@
+# Shopper navigation verification - 24 December 2026
+
+Normal connected sign-in and signup now continue to Collections. A signed-out visit to the account overview requests that same shopping destination; signed-in shoppers can still open and edit their profile. Explicit account sections, checkout and admin return paths remain allowlisted and preserved. Untrusted redirect destinations fall back to Collections. The account heading includes a compact Continue shopping link.
+
+Public collection names/descriptions use a short Next.js cache (60-second server revalidation, 300-second client stale time, one-hour expiry). Saving a collection in admin immediately invalidates its server cache. Product prices/stock, account records and authorization are not included in that cache. The desktop Collections link and account shopping link request full route prefetching.
+
+The original persistent-loading report was not reproduced on the canonical hosted address. Its Collections response completed and anonymous Chrome navigation rendered products; the deployment-specific address in the screenshot redirected unauthenticated requests to host protection. Use https://thef2labs-staging.vercel.app for customer-flow testing. This does not establish the cause of the reported signed-in deployment-specific failure.
+
+Validation: 271 unit tests, ESLint, TypeScript and the optimized production connected build passed with purchases disabled. scripts/verify-shopping-navigation.mjs passed eight Chrome checks at 375, 820 and 1440 pixels: signed-in login defaults to Collections; an explicit saved-address destination remains intact; account-to-shopping, mobile menu/desktop navigation and price sorting render all eight products. No browser runtime errors or horizontal overflow occurred. Warm account-to-shopping transitions in this local run took 83-100 ms; these are not hosted latency guarantees. The synthetic customer was deleted, and no email, checkout, payment or refund was submitted.
+
+The live-purchase build guard is unchanged. See live-payments.md for resolving a missing COMMERCE_LAUNCH_APPROVAL without accidentally activating checkout.
+
+The optimized local connected profile also passed the updated verify-auth-entry.mjs and verify-password-auth.mjs suites: actual password sign-in and verified signup land on Collections; explicit email-code returns remain intact; invalid codes and replay are rejected; reload retains the session; sign-out removes private access; password recovery works; staff password sign-in still requires MFA. Forms fit five viewport widths. Email-capable requests were intercepted with proofs generated for the disposable accounts only. No email or payment occurred, and test identities were cleaned up.

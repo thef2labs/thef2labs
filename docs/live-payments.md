@@ -55,15 +55,22 @@ Edit `src/lib/checkout-config.ts` and rebuild, or enter server-only `CHECKOUT_CO
 | `revision` | New descriptive revision whenever terms change |
 | `kind` | `approved`, after actual Owner review |
 | `shippingPaise` | Confirmed shipping amount in integer paise |
+| `freeShippingThresholdPaise` | Item subtotal at/above which shipping is free; omit or use `null` for a flat fee |
 | `taxMode` | `none`, `inclusive`, or `exclusive` |
 | `taxBasisPoints` | Confirmed rate; 1800 means 18% |
 | `pinPrefixes` | Approved Indian PIN prefixes, or `["all"]` if serviceable |
 
-Enter one valid JSON object using actual approved values. There are no automatically approved shipping/tax/delivery defaults. The active server payment mode supplies quote/order mode; extra JSON keys cannot override it. Prices, totals and stock are server/database-owned. Existing order snapshots retain their original rules and prices.
+Enter one valid JSON object using actual approved values. Tax treatment and delivery areas still need review. The active server payment mode supplies quote/order mode; extra JSON keys cannot override it. Prices, totals and stock are server/database-owned. Existing order snapshots retain their original rules and prices.
+
+The Owner has since approved shipping of INR 99 below INR 499 and free shipping from INR 499. File defaults now use `shippingPaise: 9900` and `freeShippingThresholdPaise: 49900`. If Vercel already has `CHECKOUT_CONFIG_JSON`, update those two fields and its revision there: the environment JSON overrides the file. Keep the actual reviewed tax and PIN settings. Threshold eligibility uses database-priced item totals before shipping and separately added tax; it never uses client-submitted prices or the shipping-inclusive amount. Custom/bulk shipping remains individually quoted. See [shipping-and-offers.md](shipping-and-offers.md).
 
 Before inviting customers, replace draft policies with accurate information and review cancellation/return windows in `src/lib/operations-config.ts`; its development defaults remain blocked on hosted customer requests until approved. Complete remaining [launch inputs](launch-inputs.md), backup/restore, monitoring and recovery checks. `/api/ready` still needs its connected evidence adapter. This change does not fabricate service-readiness or business-approval evidence.
 
 ## 5. Verify an agreed real transaction
+
+If a Vercel build reports `Live purchasing requires a recorded COMMERCE_LAUNCH_APPROVAL`, the deployment has `PURCHASES_ENABLED=true` without its approval reference. To deploy with checkout paused, set `PURCHASES_ENABLED=false` in that project's Production environment and redeploy. Keep `PAYMENT_MODE=live` if live recovery is already configured. No source edit or new Razorpay key is needed for this error.
+
+`COMMERCE_LAUNCH_APPROVAL` is a server-side text reference to the Owner's actual decision, not a credential issued by Razorpay or Supabase. Once the steps above are verified and the Owner approves activation, record an identifiable decision/date there and enable purchases. Setting it makes checkout available to all verified signed-in customers; the staging project name does not restrict live buyers.
 
 Record the Owner's launch decision as a meaningful `COMMERCE_LAUNCH_APPROVAL` reference. Do not invent an approval to satisfy validation. After rules, catalog, jobs/webhook and the specific transaction are agreed, set `PURCHASES_ENABLED=true` and redeploy. All verified signed-in customers can then start checkout; this is not a staff-only test mode.
 

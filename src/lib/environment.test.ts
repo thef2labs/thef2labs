@@ -43,7 +43,11 @@ describe("explicit environment boundaries", () => {
     for (const APP_ORIGIN of ["javascript:alert(1)", "https://user:pass@example.com", "https://example.com/path", "https://example.com?secret=x"]) expect(() => readEnvironment({ APP_ORIGIN })).toThrow("origin");
     expect(() => readEnvironment({ APP_ENV: "preview", APP_ORIGIN: "http://example.com" })).toThrow("HTTPS");
   });
-  it("requires an approval reference for production purchase activation", () => expect(() => readEnvironment({ ...services, APP_ENV: "production", APP_ORIGIN: "https://f2.example", STOREFRONT_MODE: "connected", SUPABASE_PROJECT_REF: "prod-f2", NEXT_PUBLIC_SUPABASE_URL: "https://prod-f2.supabase.co", PAYMENT_MODE: "live", NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_live_example", PURCHASES_ENABLED: "true" })).toThrow("LAUNCH_APPROVAL"));
+  it("permits a paused live deployment but requires approval to activate purchases", () => {
+    const variables = { ...services, APP_ENV: "production", APP_ORIGIN: "https://f2.example", STOREFRONT_MODE: "connected", SUPABASE_PROJECT_REF: "prod-f2", NEXT_PUBLIC_SUPABASE_URL: "https://prod-f2.supabase.co", PAYMENT_MODE: "live", NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_live_example" };
+    expect(readEnvironment({ ...variables, PURCHASES_ENABLED: "false" }).purchasesEnabled).toBe(false);
+    expect(() => readEnvironment({ ...variables, PURCHASES_ENABLED: "true" })).toThrow("LAUNCH_APPROVAL");
+  });
 });
 
 describe("release readiness", () => {

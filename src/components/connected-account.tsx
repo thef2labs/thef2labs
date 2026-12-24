@@ -7,7 +7,7 @@ import { ProfileForm } from "./profile-form";
 export async function ConnectedAccount({ view = "overview" }: { view?: "overview" | "addresses" | "orders" | "order" }) {
   "use cache: private";
   cacheLife({ stale: 60, revalidate: 1, expire: 300 });
-  const { client, user } = await requireAccount(view === "overview" ? "/account" : `/account/${view === "order" ? "orders" : view}`);
+  const { client, user } = await requireAccount(view === "overview" ? "/collections" : `/account/${view === "order" ? "orders" : view}`);
   cacheTag(`account-${user.id}`);
   if (view === "order") notFound();
   let content;

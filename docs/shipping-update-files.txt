@@ -1,0 +1,100 @@
+F2 Labs cumulative shipping update - 24 December 2026
+
+Extract f2labs-shipping-update.zip and upload its CONTENTS at the GitHub
+repository root. This supersedes f2labs-navigation-payments-update.zip and
+includes the earlier payment, product, navigation and current shipping changes.
+Do not upload the ZIP as website source. No credentials are included.
+The shipping migration has already been applied to the selected Supabase project.
+If Vercel sets CHECKOUT_CONFIG_JSON, update shippingPaise to 9900 and
+freeShippingThresholdPaise to 49900 inside that complete object, and change
+its revision. Preserve reviewed tax and PIN rules. Redeploy after uploading.
+See docs/shipping-and-offers.md and docs/live-payments.md for details.
+
+.env.example
+docs/launch-inputs.md
+docs/live-payment-update-files.txt
+docs/live-payments.env.example
+docs/live-payments.md
+docs/navigation-update-files.txt
+docs/owner-catalog-prices.md
+docs/razorpay-setup.md
+docs/shipping-and-offers.md
+docs/shipping-update-files.txt
+docs/shopping-navigation-2026-12-24.md
+docs/staging-deployment.md
+docs/staging.env.example
+docs/vercel-payment-cron.example.json
+docs/verification.md
+package.json
+public/images/real-models/helmet-holder-blue.png
+public/images/real-models/helmet-holder-red.png
+public/images/real-models/helmet-holder-white.png
+public/images/real-models/helmet-holder-yellow.png
+scripts/apply-owner-catalog.mjs
+scripts/verify-auth-entry.mjs
+scripts/verify-live-commerce.mjs
+scripts/verify-owner-catalog-browser.mjs
+scripts/verify-owner-prices.mjs
+scripts/verify-password-auth.mjs
+scripts/verify-shipping-browser.mjs
+scripts/verify-shipping.mjs
+scripts/verify-shopping-navigation.mjs
+src/app/(store)/faq/page.tsx
+src/app/(store)/layout.tsx
+src/app/(store)/policies/[slug]/page.tsx
+src/app/api/admin/operations/route.ts
+src/app/api/payments/razorpay/webhook/route.test.ts
+src/app/api/payments/razorpay/webhook/route.ts
+src/app/globals.css
+src/components/account-shell.module.css
+src/components/account-shell.tsx
+src/components/admin/order-detail.tsx
+src/components/admin/order-operations.tsx
+src/components/admin/orders.tsx
+src/components/admin/overview.tsx
+src/components/cart-content.tsx
+src/components/checkout-form.test.ts
+src/components/checkout-form.tsx
+src/components/collection-view.tsx
+src/components/connected-account.tsx
+src/components/connected-checkout.tsx
+src/components/connected-orders.test.ts
+src/components/connected-orders.tsx
+src/components/customer-order-operations.tsx
+src/components/home-hero.module.css
+src/components/model-detail.tsx
+src/components/product-card.tsx
+src/components/product-detail.tsx
+src/components/shipping-information.tsx
+src/components/shipping-note.tsx
+src/components/site-header.tsx
+src/components/store-overlays.tsx
+src/components/store-provider.tsx
+src/lib/admin/operations-server.ts
+src/lib/admin/operations-types.ts
+src/lib/admin/refund-server.test.ts
+src/lib/admin/refund-server.ts
+src/lib/auth-rules.ts
+src/lib/catalog-server.ts
+src/lib/catalog.ts
+src/lib/checkout-config.ts
+src/lib/checkout-rules.test.ts
+src/lib/checkout-rules.ts
+src/lib/checkout-service.test.ts
+src/lib/checkout-service.ts
+src/lib/connected-rules.test.ts
+src/lib/environment.test.ts
+src/lib/owner-catalog.json
+src/lib/password-rules.test.ts
+src/lib/razorpay-server.test.ts
+src/lib/razorpay-server.ts
+src/lib/real-models.test.ts
+src/lib/real-models.ts
+src/lib/shipping.test.ts
+src/lib/shipping.ts
+src/lib/supabase/database.types.ts
+supabase/migrations/20261224010000_live_commerce.sql
+supabase/migrations/20261224020000_shipping_threshold.sql
+supabase/verify_live_commerce.sql
+supabase/verify_shipping_threshold.sql
+tsconfig.json

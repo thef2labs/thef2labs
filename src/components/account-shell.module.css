@@ -4,7 +4,9 @@
   padding-block: 48px 88px;
 }
 
-.heading { margin-bottom: 32px; }
+.heading { margin-bottom: 32px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 20px; }
+.heading :global(.kicker) { grid-column: 1 / -1; }
+.shopping { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .heading :global(.kicker) { margin-bottom: 10px; font-size: 11px; }
 .heading h1 { margin: 0; font-size: clamp(30px, 3vw, 38px); line-height: 1.2; letter-spacing: -.025em; font-weight: 650; }
 
@@ -52,6 +54,7 @@
 }
 
 @media (max-width: 480px) {
+  .heading { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .shell { width: calc(100% - 40px); padding-top: 28px; }
   .layout { gap: 20px; }
   .panel { padding: 22px 18px; border-radius: 10px; }

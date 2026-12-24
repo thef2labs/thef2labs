@@ -90,7 +90,8 @@ try {
   await page.reload();
   await expect(main.getByRole('heading', { name: 'Saved addresses', exact: true })).toBeVisible();
   await page.goto(origin + '/account/login?returnTo=https%3A%2F%2Funtrusted.invalid%2F');
-  await expect(page).toHaveURL(origin + '/account');
+  await expect(page).toHaveURL(origin + '/collections');
+  await page.goto(origin + '/account');
   await expect(main).toContainText(email);
   await page.getByRole('navigation', { name: 'Account navigation', exact: true }).getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(origin + '/account/login');

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
+import { cacheLife, cacheTag } from "next/cache";
 import { categories, products, type Product } from "./catalog";
 import { readEnvironment } from "./environment";
 import { createPublicCatalogClient } from "./supabase/public";
@@ -16,8 +17,12 @@ export const loadCatalog = cache(async (): Promise<Product[]> => {
     return { ...product, inquiryOnly: false, images: images.length ? images : ["/images/unavailable.svg"] };
   }));
 });
-export const loadCollections = cache(async (): Promise<{ slug: string; name: string; description?: string }[]> => {
+export async function loadCollections(): Promise<{ slug: string; name: string; description?: string }[]> {
+  "use cache";
+  // Public collection labels can be prefetched without awaiting another live
+  // database request on every navigation. Prices, stock and sessions stay live.
+  cacheLife({ stale: 300, revalidate: 60, expire: 3600 });
+  cacheTag("storefront-collections");
   if (readEnvironment().mode === "fixture") return categories;
-  await connection();
   return createPublicCatalogClient().select("storefront_collections", { select: "slug,name,description", order: "display_order.asc,name.asc" });
-});
+}

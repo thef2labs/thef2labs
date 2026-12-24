@@ -1,6 +1,6 @@
 # Business launch-input record
 
-Status: **pending business review**. No real catalog, operational identity, fees, policy terms, sending domain or named operating owners have been approved in this workspace. The record is intentionally incomplete; local development continues while commerce readiness fails.
+Status: **partially reviewed; launch record incomplete**. The Owner has supplied real product prices/opening inventory and shipping of INR 99 below INR 499, free at/above INR 499. Those decisions are recorded in owner-catalog-prices.md and shipping-and-offers.md. Remaining specifications, tax/serviceability, policies and operational evidence still need completion in the executable launch record.
 
 The executable record is `src/lib/launch-inputs.ts`. Each entry begins as `null`. An approval must contain the reviewed value or internal document reference, a named approver, ISO approval timestamp and evidence reference. A blank value, approver, timestamp or evidence blocks readiness. Do not store credentials or customer data in this record. Record sensitive supporting evidence in an access-controlled business system and retain only its reference here.
 
@@ -8,7 +8,7 @@ The executable record is `src/lib/launch-inputs.ts`. Each entry begins as `null`
 | --- | --- | --- |
 | catalog | Actual SKUs, prices, dimensions/units, compatibility, package contents, material/care, variant-specific accurate media, provenance and approval | Pending |
 | identity | Owned public domain, merchant identity, approved business/support email and contact details | Pending |
-| pricing | India delivery serviceability/PIN rules, dispatch wording, shipping fees, tax treatment and price presentation reviewed by the appropriate business adviser | Pending |
+| pricing | Shipping approved: INR 99 below INR 499; free at/above INR 499. Delivery serviceability/PIN rules, dispatch wording and tax treatment still need review | Partial |
 | policies | Shipping, cancellation, return/refund, personalization, privacy, security and terms revisions | Pending |
 | retention | Profile, purchase/tax, inquiry, consent/suppression, log, export and backup retention; holds; erasure-journal ownership | Pending |
 | sender | Owned sending domain, verified DNS, external test recipients, Auth and transactional templates and support reply destination | Pending |

@@ -33,7 +33,7 @@ The receiver verifies exact raw bytes before parsing, deduplicates event IDs and
 
 Edit `src/lib/checkout-config.ts`, then restart/rebuild. Amounts are integer paise: `shippingPaise: 10000` means INR 100; `taxBasisPoints: 1800` means 18%. Tax may be `none`, `inclusive` or `exclusive`; the taxable base includes items and shipping. Inclusive tax is disclosed within the total. Exclusive tax is added, with nearest-paise rounding. These are calculation rules, not approved tax/business terms.
 
-`pinPrefixes: ["560"]` permits matching Indian PIN codes; `"all"` permits all syntactically valid Indian PINs. Change `revision` whenever changing rules. Initial free shipping/no-tax/all-PIN values are labelled **development test settings**, permitted only locally/in previews. Real terms remain required before launch. Existing orders retain original rules, addresses and prices. Changed prices or rules invalidate an unreserved quote.
+`pinPrefixes: ["560"]` permits matching Indian PIN codes; `"all"` permits all syntactically valid Indian PINs. Change `revision` whenever changing rules. Shipping has now been approved at INR 99 below an INR 499 item subtotal, free at/above INR 499: set `shippingPaise: 9900` and `freeShippingThresholdPaise: 49900`. Update an existing `CHECKOUT_CONFIG_JSON` override too. Tax and PIN defaults still require review; the file's development kind does not authorize live checkout. Existing orders retain original rules, addresses and prices. Changed prices or rules invalidate an unreserved quote.
 
 ## Stock, retries and recovery
 

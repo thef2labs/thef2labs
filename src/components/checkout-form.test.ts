@@ -26,3 +26,10 @@ it("labels real checkout without a Test Mode disclaimer", () => {
   expect(html).not.toContain("No real money");
   expect(html).not.toContain("in Test Mode");
 });
+
+it.each([[49899, 9900, "99.00"], [49900, 0, "Free"]] as const)("shows the saved server shipping fee at subtotal %i", (subtotal, shipping, label) => {
+  const total = subtotal + shipping;
+  const html = renderToStaticMarkup(createElement(CheckoutForm, { email: "buyer@f2labs.invalid", paymentMode: "live", profile: null, addresses: [], resume: { order: { ...order, paymentMode: "live", totalPaise: total }, quote: { ...quote, subtotalPaise: subtotal, shippingPaise: shipping, totalPaise: total, rules: { ...checkoutConfig, kind: "approved" } } } }));
+  expect(html).toMatch(new RegExp(`<dt>Shipping</dt><dd>[^<]*${label.replace(".", "\\.")}</dd>`));
+  expect(html).toContain("499 or more");
+});

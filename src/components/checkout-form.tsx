@@ -9,9 +9,11 @@ import type { CheckoutQuote, CheckoutStatus } from "@/lib/checkout-rules";
 import { loadRazorpay, type RazorpayResult } from "@/lib/razorpay-browser";
 import { Icon } from "./icon";
 import "./checkout.css";
+import { ShippingNote } from "./shipping-note";
+import type { ShippingPolicy } from "@/lib/shipping";
 
 type Address = { id: string; label: string; recipient_name: string; phone: string; address_line_1: string; address_line_2: string | null; city: string; region: string; postal_code: string; country_code: string };
-type Props = { email: string; paymentMode: string; profile: { full_name: string; phone: string | null } | null; addresses: Address[]; resume?: { order: CheckoutStatus; quote: CheckoutQuote } };
+type Props = { email: string; paymentMode: string; profile: { full_name: string; phone: string | null } | null; addresses: Address[]; resume?: { order: CheckoutStatus; quote: CheckoutQuote }; shippingPolicy?: ShippingPolicy | null };
 async function api(path: string, body?: object, method = "POST") {
   const response = await fetch(path, { method, cache: "no-store", headers: { "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const result = await response.json();
@@ -19,7 +21,7 @@ async function api(path: string, body?: object, method = "POST") {
   if (!response.ok) throw Object.assign(new Error(result.error || "The request could not be completed. Please retry."), { status: response.status });
   return result;
 }
-export function CheckoutForm({ email, paymentMode, profile, addresses, resume }: Props) {
+export function CheckoutForm({ email, paymentMode, profile, addresses, resume, shippingPolicy }: Props) {
   const { lines, ready, consume } = useCart(); const hydrated = useHydrated();
   const first = addresses[0];
   const [delivery, setDelivery] = useState({ label: first?.label ?? "Home", recipient_name: first?.recipient_name ?? profile?.full_name ?? "", phone: first?.phone ?? profile?.phone ?? "", address_line_1: first?.address_line_1 ?? "", address_line_2: first?.address_line_2 ?? "", city: first?.city ?? "", region: first?.region ?? "", postal_code: first?.postal_code ?? "", country_code: "IN" });
@@ -111,11 +113,12 @@ export function CheckoutForm({ email, paymentMode, profile, addresses, resume }:
       {order && <button type="button" className="text-link" disabled={busy || order.paymentState === "payment_received_review"} onClick={() => void restart()}>{order.paymentState === "paid" ? "Start another order" : "Cancel this checkout and start again"}</button>}
     </section>
     <aside className="checkout-review"><p className="kicker">Your selection</p><h2>Good things, gathered.</h2>{quote ? <><div className="checkout-item-list">{quote.items.map(item => <article key={`${item.variantId}:${item.personalization}`}><Image src={item.image} alt={item.name} width={64} height={74}/><div><strong>{item.name}</strong><small>{item.variantName}{item.personalization ? ` · “${item.personalization}”` : ""}</small><small>{item.quantity} × {formatInr(item.unitPaise)}</small></div><span>{formatInr(item.totalPaise)}</span></article>)}</div>
-      <dl className="checkout-totals"><div><dt>Items</dt><dd>{formatInr(quote.subtotalPaise)}</dd></div><div><dt>Delivery</dt><dd>{formatInr(quote.shippingPaise)}</dd></div><div><dt>{quote.taxMode === "inclusive" ? "Tax included" : "Tax"}</dt><dd>{formatInr(quote.taxPaise)}</dd></div><div className="checkout-grand-total"><dt>Total</dt><dd>{formatInr(quote.totalPaise)}</dd></div></dl>
+      <dl className="checkout-totals"><div><dt>Items</dt><dd>{formatInr(quote.subtotalPaise)}</dd></div><div><dt>Shipping</dt><dd>{quote.shippingPaise === 0 ? "Free" : formatInr(quote.shippingPaise)}</dd></div><div><dt>{quote.taxMode === "inclusive" ? "Tax included" : "Tax"}</dt><dd>{formatInr(quote.taxPaise)}</dd></div><div className="checkout-grand-total"><dt>Total</dt><dd>{formatInr(quote.totalPaise)}</dd></div></dl>
+      <ShippingNote policy={quote.rules}/>
       {quote.rules.kind === "development-test" && <p className="checkout-test-note">Development test settings: delivery and tax values are placeholders for this test checkout.</p>}
       {changed && <p role="status" className="error">Your cart changed. Review the updated total before paying.</p>}
       {terminal ? <div className="checkout-terminal"><p>{order.paymentState === "paid" ? "This checkout has already been paid. You do not need to pay again." : order.paymentState === "payment_received_review" ? "Payment received. We need to review availability before confirming fulfillment. Please do not pay again." : "This reservation expired. Review current stock before trying again."}</p><Link className="button full" href={`/account/orders/${order.id}`}>View your order</Link></div> : order?.paymentState === "authorized" ? <div className="checkout-terminal"><p>Your payment is authorized. We’re waiting for Razorpay to confirm capture. Please do not pay again.</p><Link className="button full" href={`/account/orders/${order.id}`}>Check payment status</Link></div> : <button type="button" className="button full" disabled={!hydrated || !ready || busy || changed || (!!order && !order.providerOrderId)} onClick={() => void pay()}>{busy ? "Please wait…" : order && !order.providerOrderId ? "Confirming checkout…" : `Pay ${formatInr(quote.totalPaise)}${paymentMode === "test" ? " in Test Mode" : ""}`}<Icon name="lock" size={17}/></button>}
       <p className="concept-note">Payment details are entered in Razorpay’s secure window. An order is paid only after server verification.</p>
-    </> : <p className="muted">{lines.length} configured {lines.length === 1 ? "piece" : "pieces"}. Review your address to check stock, prices, delivery and tax before payment.</p>}</aside></div>
+    </> : <><p className="muted">{lines.length} configured {lines.length === 1 ? "piece" : "pieces"}. Review your address to check stock, prices, delivery and tax before payment.</p><ShippingNote policy={shippingPolicy}/></>}</aside></div>
   </main>;
 }

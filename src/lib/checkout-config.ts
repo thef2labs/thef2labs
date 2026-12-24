@@ -1,10 +1,12 @@
+import { defaultShippingPolicy } from "./shipping";
+
 /** Edit these values or set server-only CHECKOUT_CONFIG_JSON before real commerce.
- * All amounts are paise. These defaults are development settings, not approved terms.
+ * Shipping is Owner-approved. Tax and serviceability still need review.
  */
 export const checkoutConfig = {
-  revision: "development-test-v1",
+  revision: "shipping-99-under-499-2026-12-24",
   kind: "development-test" as "development-test" | "approved",
-  shippingPaise: 0,
+  ...defaultShippingPolicy,
   taxMode: "none" as "none" | "inclusive" | "exclusive",
   taxBasisPoints: 0,
   // "all" permits syntactically valid Indian PINs for testing. Replace with
