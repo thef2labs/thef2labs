@@ -10,7 +10,6 @@ import { readEnvironment } from "@/lib/environment";
 import { products, type Product } from "@/lib/catalog";
 import type { Environment } from "@/lib/environment";
 import { checkoutAvailable, publicShippingPolicy } from "@/lib/checkout-rules";
-import { shippingMoney, shippingPolicyText } from "@/lib/shipping";
 
 async function StoreContent({ children }: { children: React.ReactNode }) {
   const environment = readEnvironment();
@@ -21,7 +20,6 @@ function StoreShell({ children, catalog, environment }: { children: React.ReactN
   const shipping = environment.mode === "connected" ? publicShippingPolicy() : null;
   return <StoreProvider catalog={catalog} mode={environment.mode} paymentMode={environment.payment} shippingPolicy={shipping} canCheckout={environment.mode === "fixture" || checkoutAvailable(environment)}>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    {shipping && <div className="shipping-announcement"><Link href="/policies/shipping">{shipping.shippingPaise && shipping.freeShippingThresholdPaise != null ? <>{shippingMoney(shipping.shippingPaise)} shipping below {shippingMoney(shipping.freeShippingThresholdPaise)} <span aria-hidden="true">·</span> Free shipping {shippingMoney(shipping.freeShippingThresholdPaise)}+</> : shippingPolicyText(shipping)}</Link></div>}
     {environment.mode === "fixture" ? <div className="demo-note">F2 Labs concept storefront · Sample products &amp; demonstration checkout</div> : environment.application !== "production" && <div className="demo-note">F2 Labs development store · {checkoutAvailable(environment) ? "Test checkout only · No real charges" : "Connected data · Purchases unavailable"}</div>}
     <noscript><p className="demo-panel">Enable JavaScript to use the interactive preview forms and shopping controls.</p></noscript>
     <Suspense fallback={<header className="site-header"><div className="wrap header-inner"><Link href="/" aria-label="F2 Labs home"><Brand/></Link><Link href="/collections" className="text-link">Collections</Link></div></header>}><SiteHeader /></Suspense>
