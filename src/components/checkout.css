@@ -13,6 +13,7 @@
 .checkout-review { background:#f5f6f1; border:1px solid #e3e7dc; border-radius:14px; padding:30px }
 .checkout-review>.kicker { font-size:14px; margin-bottom:15px }
 .checkout-review>.muted { font-size:14px }
+@media(min-width:851px) and (min-height:800px) { .checkout-review { position:sticky; top:120px; max-height:calc(100svh - 144px); overflow-y:auto; } }
 .checkout-item-list article { display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:12px; padding:18px 0; border-bottom:1px solid #dfe4d7; align-items:center }
 .checkout-item-list img { border-radius:7px; height:74px; object-fit:cover }
 .checkout-item-list strong { display:block; font-size:14px; line-height:1.5 }

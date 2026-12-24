@@ -4,10 +4,20 @@ import { expect, it, vi } from "vitest";
 import { CheckoutForm } from "./checkout-form";
 import { checkoutConfig } from "@/lib/checkout-config";
 import type { CheckoutQuote, CheckoutStatus } from "@/lib/checkout-rules";
-vi.mock("./store-provider", () => ({ useCart: () => ({ lines: [], ready: true, consume: vi.fn() }) }));
+const cart = vi.hoisted(() => ({ ready: true }));
+vi.mock("./store-provider", () => ({ useCart: () => ({ lines: [], subtotal: 0, ready: cart.ready, consume: vi.fn() }) }));
 vi.mock("@/lib/use-hydrated", () => ({ useHydrated: () => true }));
 const quote: CheckoutQuote = { token: "0".repeat(64), items: [], subtotalPaise: 10000, shippingPaise: 0, taxPaise: 0, taxMode: "none", totalPaise: 10000, currency: "INR", delivery: { label: "Test", recipient_name: "Test customer", phone: "9000000000", address_line_1: "Test street", address_line_2: "", city: "Test", region: "Test", postal_code: "560001", country_code: "IN" }, rules: checkoutConfig };
 const order: CheckoutStatus = { id: "test", reference: "F2-TEST", paymentMode: "test", paymentState: "pending", providerState: "ready", providerOrderId: "order_Test", totalPaise: 10000, currency: "INR", expiresAt: "2030-01-01T00:00:00Z", keyId: "rzp_test_synthetic" };
+it("waits for the browser cart before displaying estimated shipping or totals", () => {
+  cart.ready = false;
+  try {
+    const html = renderToStaticMarkup(createElement(CheckoutForm, { email: "test@f2labs.invalid", paymentMode: "test", profile: null, addresses: [], shippingPolicy: checkoutConfig }));
+    expect(html).toContain("Loading your selection");
+    expect(html).not.toContain("Shipping estimate");
+    expect(html).not.toContain("Calculating total");
+  } finally { cart.ready = true; }
+});
 it.each(["authorized", "paid", "payment_received_review", "expired"])("does not offer another payment for a %s checkout", state => {
   const html = renderToStaticMarkup(createElement(CheckoutForm, { email: "test@f2labs.invalid", paymentMode: "test", profile: null, addresses: [], resume: { order: { ...order, paymentState: state }, quote } }));
   expect(html).not.toMatch(/>Pay .* in Test Mode/);

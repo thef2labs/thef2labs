@@ -1,0 +1,17 @@
+F2 Labs incremental checkout feedback update - 24 December 2026
+
+Apply these files ON TOP OF the previous loading update. Extract
+f2labs-checkout-feedback-update.zip and upload its CONTENTS at the
+repository root, preserving folders. Include root vercel.json and redeploy.
+If you have added other custom Vercel settings, merge regions=["dub1"] into
+that existing file. No environment-variable or database changes are needed.
+No credentials or original customer data are included.
+
+docs/checkout-review-feedback.md
+docs/checkout-review-update-files.txt
+docs/verification.md
+scripts/verify-checkout-review.mjs
+src/components/checkout-form.test.ts
+src/components/checkout-form.tsx
+src/components/checkout.css
+vercel.json
