@@ -48,7 +48,7 @@
   .primary { min-height:46px; gap:12px; padding:12px 16px; font-size:13px; }
   .secondary { min-height:44px; font-size:13px; gap:6px; }
   .feature { width:min(100%,420px); justify-self:center; }
-  .media { border-radius:12px; aspect-ratio:1.12; max-height:clamp(210px,38svh,340px); }
+  .media { margin-inline:auto; border-radius:12px; aspect-ratio:1.12; max-height:clamp(210px,38svh,340px); }
   .caption { padding-top:8px; }
   .caption > div > span { display:none; }
   .caption a { font-size:13px; }
