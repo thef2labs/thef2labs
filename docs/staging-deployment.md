@@ -1,4 +1,6 @@
-# F2 Labs private staging deployment
+# F2 Labs isolated staging deployment
+
+The Owner now uses one Supabase project for a protected production candidate at `thef2labs-staging.vercel.app`, with `APP_ENV=production` and purchases disabled. Follow [live-payments.md](live-payments.md) and [the current environment reference](live-payments.env.example) for that setup. The instructions below describe the optional alternative with separate staging/production databases; they are not required for the selected single-project setup.
 
 This publishes a protected review copy with purchases disabled. It does not enable real payments or approve a customer launch. Prepared 23 December 2026; no repository has been pushed and no hosting project has been created.
 

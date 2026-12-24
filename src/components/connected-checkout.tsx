@@ -19,5 +19,5 @@ export async function ConnectedCheckout({ resumeId }: { resumeId?: string }) {
     if (!result.data) notFound();
     resume = { order: orderStatus(result.data), quote: result.data.quote_snapshot as unknown as CheckoutQuote };
   }
-  return <CheckoutForm email={user.email ?? ""} profile={profile.data} addresses={addresses.data} resume={resume}/>;
+  return <CheckoutForm email={user.email ?? ""} paymentMode={resume?.order.paymentMode ?? readEnvironment().payment} profile={profile.data} addresses={addresses.data} resume={resume}/>;
 }

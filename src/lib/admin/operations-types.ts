@@ -9,7 +9,7 @@ export type AdminOverview = { metrics: { paidOrders: number; capturedPaise: numb
 export type AdminOrderRow = { id: string; reference: string; customer: string; paymentState: string; fulfillmentState: string; cancellationState: string; totalPaise: number; createdAt: string };
 export type AdminOrderPage = { page: number; total: number; items: AdminOrderRow[] };
 export type AdminOrder = AdminOrderRow & {
-  providerState: string; subtotalPaise: number; shippingPaise: number; taxPaise: number; taxMode: string;
+  paymentMode: string; providerState: string; subtotalPaise: number; shippingPaise: number; taxPaise: number; taxMode: string;
   paidAt: string | null; expiresAt: string; held: boolean; version: number; email: string; providerPaymentId: string | null;
   delivery: Record<string, string>; shipment: { carrier: string; reference: string; url: string | null; shippedAt: string; deliveredAt: string | null } | null;
   items: { id: string; variantId: string; name: string; variantName: string; sku: string; image: string; personalization: string; quantity: number; unitPaise: number; totalPaise: number }[];

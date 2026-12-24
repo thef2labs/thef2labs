@@ -1,6 +1,5 @@
-/** Edit these values before approving real commerce. All amounts are paise.
- * These initial values are EXPLICIT TEST SETTINGS, not F2 Labs business terms.
- * The payment adapter currently accepts Razorpay Test Mode only.
+/** Edit these values or set server-only CHECKOUT_CONFIG_JSON before real commerce.
+ * All amounts are paise. These defaults are development settings, not approved terms.
  */
 export const checkoutConfig = {
   revision: "development-test-v1",

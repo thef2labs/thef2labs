@@ -7,6 +7,7 @@ import type { AdminOrderPage } from "@/lib/admin/operations-types";
 import type { Role } from "@/lib/admin/types";
 import { kolkataPeriod } from "@/lib/admin/service";
 import { formatInr } from "@/lib/money";
+import { readEnvironment } from "@/lib/environment";
 import { Badge, Empty, Heading, Panel, Pagination, pageLink, when } from "./operations-ui";
 import { OrderSearch } from "./order-search";
 export async function OperationsOrders({ client, userId, role, filters }: { client: SupabaseClient<Database>; userId: string; role: Role; filters: Record<string, string> }) {
@@ -15,7 +16,7 @@ export async function OperationsOrders({ client, userId, role, filters }: { clie
   const page = Number(filters.page || 1); const payment = filters.payment ?? "", fulfillment = filters.fulfillment ?? "", event = role === "support" ? "" : filters.event ?? "";
   let period: { start: number; end: number } | null = null;
   if (event) { try { period = kolkataPeriod(filters.from ?? "", filters.to ?? ""); } catch { return <><Heading title="Choose a valid event period."/><Link href="/admin/orders">Reset order filters</Link></>; } }
-  const result = await client.rpc("admin_orders", { page_no: Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1, query_text: query, payment_filter: payment, fulfillment_filter: fulfillment, event_filter: event, period_start: period ? new Date(period.start).toISOString() : null!, period_end: period ? new Date(period.end).toISOString() : null! });
+  const result = await client.rpc("admin_orders_for_mode", { active_payment_mode: readEnvironment().payment === "test" ? "test" : "live", page_no: Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1, query_text: query, payment_filter: payment, fulfillment_filter: fulfillment, event_filter: event, period_start: period ? new Date(period.start).toISOString() : null!, period_end: period ? new Date(period.end).toISOString() : null! });
   const data = adminData<AdminOrderPage>(result);
   const context = Object.fromEntries(Object.entries({ payment, fulfillment, event, from: filters.from, to: filters.to }).filter(([, value]) => !!value)) as Record<string, string>;
   const returnTo = pageLink("/admin/orders", context, data.page);

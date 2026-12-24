@@ -30,7 +30,7 @@ function SearchPanel({ active }: { active: boolean }) {
     <p className="search-results-heading">{query.trim() ? "Search results" : "Explore products"}</p>
     <div aria-live="polite" aria-busy={pending}>
       {pending && query.trim() && <p className="muted">Searching…</p>}
-      {error ? <p role="alert">{error} <button className="text-link" onClick={() => setRetry(n => n + 1)}>Retry search</button></p> : <div className="search-suggestions">{results.map(p => <Link className="search-item" href={`/products/${p.slug}`} key={p.id} onClick={close}><Image src={p.images[0]} alt="" width={64} height={72}/><div><p>{p.name}</p><small>{p.inquiryOnly ? "Request a price" : formatInr(minimumPrice(p))}{isSoldOut(p) ? " · Sold out" : ""}</small></div></Link>)}{!pending && !results.length && <p className="muted">No products found. Try “stand”, “hanger”, or explore the collections.</p>}</div>}
+      {error ? <p role="alert">{error} <button className="text-link" onClick={() => setRetry(n => n + 1)}>Retry search</button></p> : <div className="search-suggestions">{results.map(p => <Link className="search-item" href={`/products/${p.slug}`} key={p.id} onClick={close}><Image src={p.images[0]} alt="" width={64} height={72}/><div><p>{p.name}</p><small>{Number.isFinite(minimumPrice(p)) ? formatInr(minimumPrice(p)) : "Request a price"}{isSoldOut(p) ? " · Sold out" : ""}</small></div></Link>)}{!pending && !results.length && <p className="muted">No products found. Try “stand”, “hanger”, or explore the collections.</p>}</div>}
     </div>
     {query.trim() && <Link className="button full search-all-results" href={`/search?q=${encodeURIComponent(query.trim())}`} onClick={close}>View all results <Icon name="arrow"/></Link>}
   </>;

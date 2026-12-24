@@ -1,0 +1,267 @@
+{
+  "revision": "owner-catalog-2026-12-24-v2",
+  "approvedPricesAndStock": "Owner supplied prices; opening stock set to 20 per option within requested 11-29 range.",
+  "products": [
+    {
+      "inquiryOnly": false,
+      "active": true,
+      "price": 99900,
+      "variants": [
+        {
+          "id": "bb99f3df-7255-4bae-979f-25cd39836d7e",
+          "name": "White",
+          "color": "#eeeae2",
+          "image": "/images/real-models/sculpture-stand-front.jpg",
+          "sku": "F2-SCULPTURE-WHITE",
+          "stock": 20,
+          "adjustment": 0
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "One sculpture controller stand. Controller not included.",
+      "created": "2026-12-24",
+      "id": "d444402e-2603-4cbc-826b-f25de43ab9fe",
+      "slug": "sculpture-controller-stand",
+      "name": "Sculpture Controller Stand",
+      "category": "gaming",
+      "summary": "A sculptural home for your controller.",
+      "description": "A kneeling sculpture holds your game controller between sessions. See the front, side and rear views, plus a pair of stands on a desk. Controllers and styling props shown are not included.",
+      "images": [
+        "/images/real-models/sculpture-stand-front.jpg",
+        "/images/real-models/sculpture-stand-side.jpg",
+        "/images/real-models/sculpture-stand-rear.jpg",
+        "/images/real-models/sculpture-stands-desk.jpg"
+      ]
+    },
+    {
+      "inquiryOnly": false,
+      "active": true,
+      "price": 19900,
+      "variants": [
+        {
+          "id": "6cbe2d14-82a1-411d-b758-eea3a444772b",
+          "name": "White",
+          "color": "#eeeae2",
+          "image": "/images/real-models/monkey-hanger-close.jpg",
+          "sku": "F2-BANANA-WHITE",
+          "stock": 20,
+          "adjustment": 0
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "One monkey-shaped banana hanger.",
+      "created": "2026-12-24",
+      "id": "997f73e0-0eb4-4485-a418-89de94d0e6e9",
+      "slug": "monkey-banana-hanger",
+      "name": "Monkey Banana Hanger",
+      "category": "home",
+      "summary": "A playful little helper for the kitchen.",
+      "description": "A monkey-shaped hanger photographed holding bananas from a kitchen handle. Explore both views and confirm the mounting fit for your kitchen before ordering. Bananas and kitchen hardware shown are not included.",
+      "images": [
+        "/images/real-models/monkey-hanger-close.jpg",
+        "/images/real-models/monkey-hanger-kitchen.jpg"
+      ]
+    },
+    {
+      "inquiryOnly": false,
+      "active": true,
+      "price": 9900,
+      "variants": [
+        {
+          "id": "453fc3e4-2fea-4d91-a414-9b98cb6aea0d",
+          "name": "Standard",
+          "color": "#408fae",
+          "image": "/images/real-models/keychain-case-detail.jpg",
+          "sku": "F2-KEYCHAIN-CASE",
+          "stock": 20,
+          "adjustment": 0
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "One keychain case.",
+      "created": "2026-12-24",
+      "id": "3dd95291-1aef-4bc0-88f6-20fd4c92bb9b",
+      "slug": "patterned-keychain-cases",
+      "name": "Patterned Keychain Cases",
+      "category": "lifestyle",
+      "summary": "Small cases with plenty of personality.",
+      "description": "One textured keychain case with a looped lid. The gallery shows a selection of patterns and colours, plus an open blue case. Contact us to confirm a particular design or finish before ordering.",
+      "images": [
+        "/images/real-models/keychain-cases-group.jpg",
+        "/images/real-models/keychain-case-detail.jpg"
+      ]
+    },
+    {
+      "inquiryOnly": false,
+      "active": true,
+      "price": 99900,
+      "variants": [
+        {
+          "id": "055ee932-4d27-4f04-bfbb-6c6244ae2548",
+          "name": "Red",
+          "color": "#ce3030",
+          "image": "/images/real-models/ripple-device-stand-front.png",
+          "sku": "F2-RIPPLE-RED",
+          "stock": 20,
+          "adjustment": 0
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "One device stand. Laptop not included.",
+      "created": "2026-12-24",
+      "id": "7d5b4b70-1574-458b-a39f-5674e1ca29c2",
+      "slug": "ripple-device-stand",
+      "name": "Ripple Device Stand",
+      "category": "lifestyle",
+      "summary": "A bold place for your everyday devices.",
+      "description": "A ribbed upright stand with stepped sections, shown in red on its own and holding a laptop. Confirm slot widths and fit for your device before ordering. The laptop shown is not included.",
+      "images": [
+        "/images/real-models/ripple-device-stand-front.png",
+        "/images/real-models/ripple-device-stand-with-laptop.png",
+        "/images/real-models/ripple-device-stand-angle.png"
+      ]
+    },
+    {
+      "inquiryOnly": false,
+      "active": true,
+      "price": 9900,
+      "variants": [
+        {
+          "id": "b9423fce-20b5-4721-a954-3640c672fa74",
+          "name": "Red",
+          "color": "#ce3030",
+          "image": "/images/real-models/curious-cat-red.png",
+          "sku": "F2-CAT-RED",
+          "stock": 20,
+          "adjustment": 0
+        },
+        {
+          "id": "8d9ec142-efef-4503-9d98-e37606c2035d",
+          "name": "Black",
+          "color": "#202422",
+          "image": "/images/real-models/curious-cat-black.png",
+          "sku": "F2-CAT-BLACK",
+          "stock": 20,
+          "adjustment": 0
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "One cat figure. Mug not included.",
+      "created": "2026-12-24",
+      "id": "018b1a51-c765-4f97-805a-4bc576f3743b",
+      "slug": "curious-cat-figure",
+      "name": "Curious Cat Figure",
+      "category": "home",
+      "summary": "A little character for your desk or shelf.",
+      "description": "A wide-eyed cat with a curled tail, available in red and black. The red image shows it perched on a mug; the black image shows the figure on its own. The mug shown is not included.",
+      "images": [
+        "/images/real-models/curious-cat-red.png",
+        "/images/real-models/curious-cat-black.png"
+      ]
+    },
+    {
+      "inquiryOnly": false,
+      "active": true,
+      "price": 149900,
+      "variants": [
+        {
+          "id": "1f08a31c-bb68-47c5-89e8-02ab79fbec0b",
+          "name": "Orange",
+          "color": "#e57b30",
+          "image": "/images/real-models/twist-table-lamp.jpg",
+          "sku": "F2-TWIST-ORANGE",
+          "stock": 20,
+          "adjustment": 0
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "",
+      "created": "2026-12-24",
+      "id": "f921d8e8-88f3-48db-a7bf-d0b57a6108f7",
+      "slug": "twist-table-lamp",
+      "name": "Twist Table Lamp",
+      "category": "home",
+      "summary": "A bold twist on a warmer corner.",
+      "description": "An orange spiral-ribbed shade over a dark rounded base, photographed illuminated on a bedside table. Confirm dimensions and included lighting components with F2 Labs before ordering.",
+      "images": [
+        "/images/real-models/twist-table-lamp.jpg"
+      ]
+    },
+    {
+      "inquiryOnly": false,
+      "active": true,
+      "price": 149900,
+      "variants": [
+        {
+          "id": "8490c6a7-5aee-49c5-a54d-308246b7aea2",
+          "name": "Cream",
+          "color": "#eee1ba",
+          "image": "/images/real-models/fluted-glow-lamp.jpg",
+          "sku": "F2-FLUTED-CREAM",
+          "stock": 20,
+          "adjustment": 0
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "",
+      "created": "2026-12-24",
+      "id": "f6e81003-c751-48af-9457-071eddec2370",
+      "slug": "fluted-glow-lamp",
+      "name": "Fluted Glow Lamp",
+      "category": "home",
+      "summary": "Soft curves. A little more glow.",
+      "description": "A rounded, vertically fluted cream shade over a dark cylindrical base, photographed with a warm glow. Confirm dimensions and included lighting components with F2 Labs before ordering.",
+      "images": [
+        "/images/real-models/fluted-glow-lamp.jpg"
+      ]
+    },
+    {
+      "id": "216dd730-3ab4-4acb-94fa-5f8a215b5ee1",
+      "slug": "helmet-holder",
+      "name": "Helmet Holder",
+      "category": "lifestyle",
+      "summary": "A place for your helmet, off the floor.",
+      "description": "A wall-mounted helmet holder with a triangular form. Choose one white holder or a mixed pack of four containing one red, one blue, one white and one yellow holder. The gallery shows each finish. Confirm mounting requirements and helmet fit before use.",
+      "price": 19900,
+      "images": [
+        "/images/real-models/helmet-holder-white.png",
+        "/images/real-models/helmet-holder-red.png",
+        "/images/real-models/helmet-holder-blue.png",
+        "/images/real-models/helmet-holder-yellow.png"
+      ],
+      "variants": [
+        {
+          "id": "f9882936-60f2-4eb6-be7d-6d26901042c6",
+          "name": "White (single)",
+          "color": "#eeeeea",
+          "image": "/images/real-models/helmet-holder-white.png",
+          "sku": "F2-HELMET-WHITE",
+          "stock": 20,
+          "adjustment": 0
+        },
+        {
+          "id": "a14124b8-155d-4fa5-98bb-2fdbdba1cb8b",
+          "name": "Mixed pack of 4",
+          "color": "#d12c2c",
+          "image": "/images/real-models/helmet-holder-red.png",
+          "sku": "F2-HELMET-MIX4",
+          "stock": 20,
+          "adjustment": 5000
+        }
+      ],
+      "material": "",
+      "dimensions": "",
+      "contents": "White option: one holder. Mixed pack: four holders, one each in red, blue, white and yellow.",
+      "created": "2026-12-24",
+      "active": true,
+      "inquiryOnly": false
+    }
+  ]
+}

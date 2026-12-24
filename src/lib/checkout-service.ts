@@ -20,6 +20,10 @@ export function requireNewCheckout() {
   if (!checkoutAvailable(environment)) throw new CheckoutError("Online checkout is not available right now. Your cart is still here.", 503);
   return getCheckoutRules(environment);
 }
+function requireOrderMode(order: Pick<Order, "payment_mode">) {
+  const environment = readEnvironment();
+  if (environment.payment === "disabled" || order.payment_mode !== environment.payment) throw new CheckoutError("This payment belongs to a different payment mode. Check its status with the store.", 409);
+}
 export async function ownedOrder(userId: string, id: string) {
   const result = await createSupabaseAdminClient().from("orders").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   databaseError(result.error);
@@ -27,7 +31,7 @@ export async function ownedOrder(userId: string, id: string) {
   return result.data;
 }
 export function orderStatus(order: Order): CheckoutStatus {
-  return { id: order.id, reference: order.reference, paymentState: order.payment_state, providerState: order.provider_state, providerOrderId: order.provider_order_id, totalPaise: order.total_paise, currency: order.currency, expiresAt: order.expires_at, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "" };
+  return { id: order.id, reference: order.reference, paymentMode: order.payment_mode, paymentState: order.payment_state, providerState: order.provider_state, providerOrderId: order.provider_order_id, totalPaise: order.total_paise, currency: order.currency, expiresAt: order.expires_at, keyId: order.payment_mode === readEnvironment().payment ? process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "" : "" };
 }
 export async function quoteCheckout(userId: string, attemptId: string | null, body: Record<string, unknown>) {
   const settings = requireNewCheckout(); const input = parseCheckoutInput(body);
@@ -36,6 +40,7 @@ export async function quoteCheckout(userId: string, attemptId: string | null, bo
   return result.data as unknown as CheckoutQuote;
 }
 async function attachProvider(order: Order, remote: ProviderOrder) {
+  requireOrderMode(order);
   if (!validProviderId(remote.id, "order") || remote.amount !== order.total_paise || remote.currency !== order.currency || remote.receipt !== order.receipt) throw new CheckoutError("The payment order could not be matched. Please retry.", 503);
   const result = await createSupabaseAdminClient().rpc("attach_checkout_provider_order", { order_ref: order.id, provider_id: remote.id, provider_amount: remote.amount, provider_currency: remote.currency, provider_receipt: remote.receipt });
   databaseError(result.error);
@@ -46,6 +51,7 @@ export async function startCheckout(userId: string, attemptId: string, quoteToke
   const reserved = await client.rpc("checkout_reserve", { customer_id: userId, request_id: attemptId, cart: jsonValue(input.cart), delivery: jsonValue(input.delivery), settings: jsonValue(settings), expected_quote: quoteToken });
   databaseError(reserved.error);
   let order = await ownedOrder(userId, reserved.data!);
+  requireOrderMode(order);
   if (order.payment_state === "expired" || order.payment_state === "failed") throw new CheckoutError("This checkout expired. Start again to review current stock and prices.", 409);
   if (order.payment_state === "paid" || order.payment_state === "payment_received_review" || order.provider_order_id) return orderStatus(order);
   const claim = await client.rpc("claim_checkout_provider_order", { order_ref: order.id }); databaseError(claim.error);
@@ -61,6 +67,7 @@ export async function startCheckout(userId: string, attemptId: string, quoteToke
   return orderStatus(order);
 }
 async function applyEvidence(order: Order, remote: ProviderOrder, payment: ProviderPayment, source: string) {
+  requireOrderMode(order);
   if (!matchingPaymentEvidence(order, payment, remote)) throw new CheckoutError("Payment details could not be matched to this order.", 409);
   const event = createHash("sha256").update(`${source}|${payment.id}|${payment.status}|${remote.status}|${remote.amount_paid}`).digest("hex");
   const result = await createSupabaseAdminClient().rpc("record_verified_checkout_payment", { order_ref: order.id, payment_id: payment.id, provider_order_ref: remote.id, amount_paise: payment.amount, payment_currency: payment.currency, provider_status: payment.status, is_captured: payment.captured === true, order_is_paid: capturedPayment(payment, remote), event_ref: `event:${event}` });
@@ -68,12 +75,14 @@ async function applyEvidence(order: Order, remote: ProviderOrder, payment: Provi
 }
 export async function verifyCheckout(userId: string, orderId: string, body: Record<string, unknown>) {
   const order = await ownedOrder(userId, orderId);
+  requireOrderMode(order);
   if (!order.provider_order_id || body.razorpay_order_id !== order.provider_order_id || !validProviderId(body.razorpay_payment_id, "pay") || !verifyProviderSignature(process.env.RAZORPAY_KEY_SECRET!, `${order.provider_order_id}|${body.razorpay_payment_id}`, body.razorpay_signature)) throw new CheckoutError("Payment verification failed. Your order has not been marked paid.", 400);
   const [remote, payment] = await Promise.all([razorpay.order(order.provider_order_id), razorpay.payment(body.razorpay_payment_id)]);
   await applyEvidence(order, remote, payment, "callback");
   return orderStatus(await ownedOrder(userId, order.id));
 }
 export async function reconcileOrder(order: Order) {
+  requireOrderMode(order);
   if (!order.provider_order_id) {
     const found = await razorpay.findOrder(order.receipt);
     if (!found) return;
@@ -87,6 +96,7 @@ export async function reconcileOrder(order: Order) {
 }
 export async function refreshOrder(userId: string, id: string) {
   let order = await ownedOrder(userId, id);
+  if (readEnvironment().payment !== order.payment_mode) return orderStatus(order);
   const client = createSupabaseAdminClient();
   const claim = await client.rpc("claim_checkout_status", { order_ref: id }); databaseError(claim.error);
   if (claim.data) { try { await reconcileOrder(order); } catch { /* Durable jobs/webhooks keep retrying; do not turn uncertainty into success. */ } }
@@ -99,11 +109,12 @@ export async function cancelCheckout(userId: string, id: string) {
   return orderStatus(await ownedOrder(userId, id));
 }
 async function processWebhook(event: Inbox) {
+  if (event.payment_mode !== readEnvironment().payment) throw new CheckoutError("Webhook payment mode does not match.", 409);
   const client = createSupabaseAdminClient();
-  let found = await client.from("orders").select("*").eq("provider_order_id", event.provider_order_id).maybeSingle(); databaseError(found.error);
+  let found = await client.from("orders").select("*").eq("provider_order_id", event.provider_order_id).eq("payment_mode", event.payment_mode).maybeSingle(); databaseError(found.error);
   if (!found.data) {
     const remote = await razorpay.order(event.provider_order_id);
-    const receipt = await client.from("orders").select("*").eq("receipt", remote.receipt).maybeSingle(); databaseError(receipt.error);
+    const receipt = await client.from("orders").select("*").eq("receipt", remote.receipt).eq("payment_mode", event.payment_mode).maybeSingle(); databaseError(receipt.error);
     if (!receipt.data) return "ignored";
     await attachProvider(receipt.data, remote);
     found = await client.from("orders").select("*").eq("id", receipt.data.id).single(); databaseError(found.error);
@@ -114,16 +125,16 @@ async function processWebhook(event: Inbox) {
 }
 export async function processPaymentJobs(batchSize = 5) {
   const environment = readEnvironment();
-  if (environment.mode !== "connected" || environment.payment !== "test") return { expired: 0, processed: 0, retried: 0 };
+  if (environment.mode !== "connected" || environment.payment === "disabled") return { expired: 0, processed: 0, retried: 0 };
   const client = createSupabaseAdminClient();
   const expired = await client.rpc("expire_checkout_reservations"); databaseError(expired.error);
-  const events = await client.rpc("claim_checkout_webhooks", { batch_size: batchSize }); databaseError(events.error);
+  const events = await client.rpc("claim_checkout_webhooks_for_mode", { batch_size: batchSize, active_payment_mode: environment.payment }); databaseError(events.error);
   let processed = 0, retried = 0;
   for (const event of (events.data as unknown as Inbox[])) {
     try { const outcome = await processWebhook(event); const result = await client.rpc("finish_checkout_webhook", { event_ref: event.event_id, outcome }); databaseError(result.error); processed++; }
     catch { await client.rpc("finish_checkout_webhook", { event_ref: event.event_id, outcome: "retry" }); retried++; }
   }
-  const orders = await client.rpc("claim_checkout_reconciliation", { batch_size: batchSize }); databaseError(orders.error);
+  const orders = await client.rpc("claim_checkout_reconciliation_for_mode", { batch_size: batchSize, active_payment_mode: environment.payment }); databaseError(orders.error);
   for (const order of orders.data as unknown as Order[]) { try { await reconcileOrder(order); processed++; } catch { retried++; } }
   return { expired: expired.data ?? 0, processed, retried };
 }

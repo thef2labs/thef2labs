@@ -1,6 +1,6 @@
 # Razorpay development setup
 
-Connected checkout now uses server quotes, atomic stock holds, Razorpay Orders, verified captures and private customer history. It accepts **Test Mode only**. Both the provider adapter and database reject live commerce. Adding credentials does not authorize a production launch.
+Connected checkout uses server quotes, atomic stock holds, Razorpay Orders, verified captures and private customer history. This page describes development testing. The application and database also support Live Mode; follow [live-payment deployment](live-payments.md) for that configuration. Adding credentials does not authorize a production launch.
 
 ## API keys needed now
 

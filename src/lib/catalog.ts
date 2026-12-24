@@ -17,10 +17,11 @@ export const products: Product[] = [
   { ...common, id: "tilt", slug: "tilt-phone-stand", name: "Tilt Phone Stand", category: "lifestyle", summary: "A new angle on your everyday.", description: "A compact foldable stand for the moments you need your hands back. Warm color, rounded edges, and a simple form that finds its place anywhere.", price: 34900, images: ["/images/phone.webp", "/images/studio.webp"], variants: variants("tilt"), personalization: { limit: 10, surcharge: 15000 }, created: "2026-12-03" },
 ];
 export const sortChoices = [{ value: "newest", label: "Newest" }, { value: "price-asc", label: "Price: low to high" }, { value: "price-desc", label: "Price: high to low" }, { value: "name-asc", label: "Name: A to Z" }];
-export function minimumPrice(p: Product) { return p.inquiryOnly ? Infinity : p.price + Math.min(...p.variants.map(v => v.adjustment)); }
+export function minimumPrice(p: Product) { return Number.isSafeInteger(p.price) && p.price > 0 ? p.price + (p.variants.length ? Math.min(...p.variants.map(v => v.adjustment)) : 0) : Infinity; }
 export function isSoldOut(p: Product) { return !p.inquiryOnly && p.variants.every(v => v.stock < 1); }
 export function selectProductVariant(p: Product, requestedId?: string) {
-  return p.variants.find(v => v.id === requestedId) ?? p.variants.find(v => v.stock > 0) ?? p.variants[0];
+  const byPrice = (a: Variant, b: Variant) => a.adjustment - b.adjustment || Number(b.image === p.images[0]) - Number(a.image === p.images[0]);
+  return p.variants.find(v => v.id === requestedId) ?? p.variants.filter(v => v.stock > 0).sort(byPrice)[0] ?? [...p.variants].sort(byPrice)[0];
 }
 export function productGallery(p: Product) {
   const images = [...new Set([...p.images, ...p.variants.flatMap(v => v.image ? [v.image] : [])])];
@@ -29,7 +30,7 @@ export function productGallery(p: Product) {
 export function browseProducts(category?: string, sort = "newest", query = "", catalog: Product[] = products) {
   const q = query.trim().toLocaleLowerCase();
   return catalog.filter(p => p.active && (!category || p.category === category) && (!q || `${p.name} ${p.summary}`.toLocaleLowerCase().includes(q))).sort((a, b) => {
-    if (sort.startsWith("price-") && !!a.inquiryOnly !== !!b.inquiryOnly) return a.inquiryOnly ? 1 : -1;
+    if (sort.startsWith("price-") && Number.isFinite(minimumPrice(a)) !== Number.isFinite(minimumPrice(b))) return Number.isFinite(minimumPrice(a)) ? -1 : 1;
     const delta = sort === "price-asc" ? minimumPrice(a) - minimumPrice(b) : sort === "price-desc" ? minimumPrice(b) - minimumPrice(a) : sort === "name-asc" ? a.name.localeCompare(b.name) : b.created.localeCompare(a.created);
     return delta || a.slug.localeCompare(b.slug);
   });

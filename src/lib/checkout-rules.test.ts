@@ -1,11 +1,12 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkoutAvailable, getCheckoutRules, parseCheckoutInput } from "./checkout-rules";
 import { readEnvironment } from "./environment";
 import { capturedPayment, matchingPaymentEvidence, verifyProviderSignature } from "./razorpay-rules";
 
 const delivery = { recipient_name: " Test customer ", phone: "9000000000", address_line_1: "Test street", city: "Test", region: "Test", postal_code: "560001" };
 const line = { slug: "test-piece", variantId: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", text: " TEST ", quantity: 2, price: 1, user_id: "untrusted" };
+afterEach(() => vi.unstubAllEnvs());
 describe("checkout boundary", () => {
   it("takes only normalized selections and Indian delivery details, never submitted prices or identity", () => {
     const result = parseCheckoutInput({ cart: [line], delivery: { ...delivery, country_code: "US", user_id: "untrusted" } });
@@ -27,6 +28,18 @@ describe("checkout boundary", () => {
     expect(checkoutAvailable(fixture)).toBe(false);
     expect(checkoutAvailable({ ...fixture, mode: "connected", payment: "test", purchasesEnabled: true })).toBe(true);
     expect(checkoutAvailable({ ...fixture, mode: "connected", payment: "test", purchasesEnabled: false })).toBe(false);
+  });
+  it("enables normal live customer checkout only with approved server-owned rules", () => {
+    const environment = { ...readEnvironment({}), application: "production" as const, mode: "connected" as const, payment: "live" as const, purchasesEnabled: true };
+    expect(checkoutAvailable(environment)).toBe(false);
+    const rules = { revision: "synthetic-approved-v1", kind: "approved", shippingPaise: 10000, taxMode: "inclusive", taxBasisPoints: 1800, pinPrefixes: ["560"] };
+    vi.stubEnv("CHECKOUT_CONFIG_JSON", JSON.stringify({ ...rules, paymentMode: "test", userId: "untrusted" }));
+    expect(getCheckoutRules(environment)).toEqual({ ...rules, paymentMode: "live" });
+    expect(checkoutAvailable(environment)).toBe(true);
+    expect(checkoutAvailable({ ...environment, purchasesEnabled: false })).toBe(false);
+  });
+  it.each(["not json", "null", "[]", '{"revision":1}', JSON.stringify({ revision: "x", kind: "approved", shippingPaise: 0, taxMode: "none", taxBasisPoints: 0, pinPrefixes: [null] })])("rejects malformed hosted checkout rules without enabling purchases: %s", raw => {
+    expect(() => getCheckoutRules({ application: "production", payment: "live" }, { CHECKOUT_CONFIG_JSON: raw })).toThrow("settings need review");
   });
 });
 describe("Razorpay payment evidence", () => {

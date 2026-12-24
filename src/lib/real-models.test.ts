@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { browseProducts, configuration, isSoldOut, products } from "./catalog";
+import { browseProducts, configuration, isSoldOut, minimumPrice, products, selectProductVariant } from "./catalog";
+import ownerCatalog from "./owner-catalog.json";
 import { addLine, priceLine, restoreCart } from "./cart";
 import { realModels, withRealModels } from "./real-models";
 
@@ -28,13 +29,31 @@ describe("owner model showcase", () => {
       expect(isSoldOut(model)).toBe(false);
     }
   });
-  it("uses all fifteen supplied images and groups them into seven galleries", () => {
-    expect(realModels.map(p => p.images.length)).toEqual([4, 2, 2, 3, 2, 1, 1]);
+  it("uses all nineteen supplied images in eight galleries", () => {
+    expect(realModels.map(p => p.images.length)).toEqual([4, 2, 2, 3, 2, 1, 1, 4]);
     for (const src of realModels.flatMap(p => p.images)) expect(existsSync(`public${src}`)).toBe(true);
-    expect(new Set(realModels.flatMap(p => p.images)).size).toBe(15);
+    expect(new Set(realModels.flatMap(p => p.images)).size).toBe(19);
     expect(browseProducts("home", "newest", "", realModels).map(p => p.slug)).toEqual(["curious-cat-figure", "fluted-glow-lamp", "monkey-banana-hanger", "twist-table-lamp"]);
   });
-  it("keeps unknown prices after priced items in both price sorts", () => {
-    for (const sort of ["price-asc", "price-desc"]) expect(browseProducts(undefined, sort, "", [...realModels, products[0]])[0]).toBe(products[0]);
+  it("shows the approved prices and keeps genuinely unknown prices last", () => {
+    const expected = [99900, 19900, 9900, 99900, 9900, 149900, 149900, 19900];
+    expect(realModels.map(minimumPrice)).toEqual(expected);
+    const unknown = { ...realModels[0], id: "unknown", slug: "unknown", price: 0, variants: [] };
+    for (const sort of ["price-asc", "price-desc"]) expect(browseProducts(undefined, sort, "", [...realModels, unknown]).at(-1)).toBe(unknown);
+    expect(browseProducts(undefined, "price-asc", "", realModels)[0].price).toBe(9900);
+    expect(browseProducts(undefined, "price-desc", "", realModels)[0].price).toBe(149900);
+  });
+  it("records a white single and mixed pack of four at their exact prices with approved opening stock", () => {
+    const helmet = ownerCatalog.products.find(p => p.slug === "helmet-holder")!;
+    expect(helmet.variants.map(v => [v.name, helmet.price + v.adjustment])).toEqual([["White (single)", 19900], ["Mixed pack of 4", 24900]]);
+    expect(ownerCatalog.products.flatMap(p => p.variants).every(v => v.stock === 20)).toBe(true);
+    expect(ownerCatalog.products.flatMap(p => p.variants).every(v => /^[0-9a-f-]{36}$/.test(v.id))).toBe(true);
+    expect(realModels.flatMap(p => p.variants).every(v => v.stock === 0)).toBe(true);
+  });
+  it("defaults to the white helmet price even if database option order differs, and preserves an explicit pack selection", () => {
+    const helmet = ownerCatalog.products.find(p => p.slug === "helmet-holder")!;
+    const reversed = { ...helmet, variants: [...helmet.variants].reverse() };
+    expect(selectProductVariant(reversed).name).toBe("White (single)");
+    expect(selectProductVariant(reversed, helmet.variants[1].id).name).toBe("Mixed pack of 4");
   });
 });

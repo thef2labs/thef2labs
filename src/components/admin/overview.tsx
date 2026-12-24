@@ -9,8 +9,10 @@ import { formatInr } from "@/lib/money";
 import { Badge, Empty, Heading, Panel, when } from "./operations-ui";
 import { OrderSearch } from "./order-search";
 import { RefreshOverview } from "./refresh-overview";
+import { readEnvironment } from "@/lib/environment";
 
 export async function OperationsOverview({ client, role, from, to }: { client: SupabaseClient<Database>; role: Role; from?: string; to?: string }) {
+  const paymentMode = readEnvironment().payment === "test" ? "test" : "live";
   const dateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
   const today = dateFormat.format(new Date());
   const first = from ?? today, last = to ?? today;
@@ -18,8 +20,8 @@ export async function OperationsOverview({ client, role, from, to }: { client: S
   try { ({ start, end } = kolkataPeriod(first, last)); }
   catch { return <><Heading title="Overview"/><p role="alert">Choose dates in order, covering no more than one year.</p><Link href="/admin" className="admin-button">Reset dates</Link></>; }
   const [overview, recent] = await Promise.all([
-    client.rpc("admin_overview", { period_start: new Date(start).toISOString(), period_end: new Date(end).toISOString() }),
-    client.rpc("admin_orders", { page_no: 1 }),
+    client.rpc("admin_overview_for_mode", { active_payment_mode: paymentMode, period_start: new Date(start).toISOString(), period_end: new Date(end).toISOString() }),
+    client.rpc("admin_orders_for_mode", { active_payment_mode: paymentMode, page_no: 1 }),
   ]);
   const data = adminData<AdminOverview>(overview), orders = adminData<AdminOrderPage>(recent);
   const eventHref = (event: string) => `/admin/orders?${new URLSearchParams({ event, from: first, to: last })}`;
@@ -55,7 +57,7 @@ export async function OperationsOverview({ client, role, from, to }: { client: S
         <form key={`${first}:${last}`} method="get" aria-label="Payment period" className="op-period-form"><label>From<input name="from" type="date" required defaultValue={first}/></label><label>To<input name="to" type="date" required defaultValue={last}/></label><button className="admin-button admin-button-secondary">Apply</button></form>
       </div>
       <div className="admin-metric-grid">{metrics.map(([title, value, path]) => <Link className="admin-metric" key={title} href={path}><div><span>{title}</span><span aria-hidden="true">↗</span></div><strong>{value}</strong></Link>)}</div>
-      <details className="op-metric-help"><summary>About these totals</summary><p>Test Mode payments. Full IST calendar days. Captured amounts include delivery and tax; net captured subtracts processed refunds. These figures are not profit or settlement balances.</p></details>
+      <details className="op-metric-help"><summary>About these totals</summary><p>{paymentMode === "test" ? "Test" : "Live"} Mode payments. Full IST calendar days. Captured amounts include delivery and tax; net captured subtracts processed refunds. These figures are not profit or settlement balances.</p></details>
     </section>}
     <div className="admin-overview-grid">
       <div>

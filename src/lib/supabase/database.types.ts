@@ -970,6 +970,7 @@ export type Database = {
           event_id: string
           kind: string
           payment_id: string | null
+          payment_mode: string
           provider_order_id: string
           state: string
         }
@@ -982,6 +983,7 @@ export type Database = {
           event_id: string
           kind: string
           payment_id?: string | null
+          payment_mode?: string
           provider_order_id: string
           state?: string
         }
@@ -993,6 +995,7 @@ export type Database = {
           event_id?: string
           kind?: string
           payment_id?: string | null
+          payment_mode?: string
           provider_order_id?: string
           state?: string
         }
@@ -1677,8 +1680,29 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_orders_for_mode: {
+        Args: {
+          active_payment_mode: string
+          event_filter?: string
+          fulfillment_filter?: string
+          page_no?: number
+          payment_filter?: string
+          period_end?: string
+          period_start?: string
+          query_text?: string
+        }
+        Returns: Json
+      }
       admin_overview: {
         Args: { period_end: string; period_start: string }
+        Returns: Json
+      }
+      admin_overview_for_mode: {
+        Args: {
+          active_payment_mode: string
+          period_end: string
+          period_start: string
+        }
         Returns: Json
       }
       admin_publish_product: {
@@ -1778,11 +1802,27 @@ export type Database = {
         Args: { batch_size?: number }
         Returns: Json
       }
+      claim_checkout_reconciliation_for_mode: {
+        Args: { active_payment_mode: string; batch_size?: number }
+        Returns: Json
+      }
       claim_checkout_status: { Args: { order_ref: string }; Returns: boolean }
       claim_checkout_webhooks: { Args: { batch_size?: number }; Returns: Json }
+      claim_checkout_webhooks_for_mode: {
+        Args: { active_payment_mode: string; batch_size?: number }
+        Returns: Json
+      }
       claim_refund_intent: { Args: { refund_ref: string }; Returns: Json }
+      claim_refund_intent_for_mode: {
+        Args: { active_payment_mode: string; refund_ref: string }
+        Returns: Json
+      }
       claim_refund_reconciliation: {
         Args: { batch_size?: number }
+        Returns: Json
+      }
+      claim_refund_reconciliation_for_mode: {
+        Args: { active_payment_mode: string; batch_size?: number }
         Returns: Json
       }
       create_catalog_draft: {
@@ -1809,6 +1849,17 @@ export type Database = {
       customer_refund_status: { Args: { order_ref: string }; Returns: Json }
       enqueue_checkout_webhook: {
         Args: {
+          event_kind: string
+          event_ref: string
+          payload_hash: string
+          provider_order_ref: string
+          provider_payment_ref: string
+        }
+        Returns: string
+      }
+      enqueue_checkout_webhook_for_mode: {
+        Args: {
+          active_payment_mode: string
           event_kind: string
           event_ref: string
           payload_hash: string
